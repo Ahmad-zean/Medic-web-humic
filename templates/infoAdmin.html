@@ -25,13 +25,21 @@
     .message.success { color:var(--green); }
     .nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
     .nav a { border:1px solid var(--line); border-radius:8px; padding:8px 10px; color:#53615d; text-decoration:none; }
+    .brand { min-height:62px; display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; margin-bottom:12px; }
+    .brand-mark { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(145deg,#087c72,#20a397); box-shadow:0 8px 18px rgba(8,124,114,.18); }
+    .brand-mark svg { width:25px; height:25px; }
+    .brand-copy { display:grid; line-height:1.05; }
+    .brand-copy strong { font-size:16px; }
+    .brand-copy span { margin-top:5px; color:var(--green); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .nav a.active { background:#eaf5f2; color:var(--green); border-color:#cfe3dd; font-weight:700; }
     @media (max-width:600px) { .form-grid { grid-template-columns:1fr; } .full { grid-column:auto; } }
   </style>
 </head>
 <body>
   <main class="card">
+    {% include "_staff_brand.html" %}
     <nav class="nav" aria-label="Navigasi staf">
-      <a href="/staff">Data Pasien</a><a href="/antrean">Antrean</a><a href="/stok-obat">Stok Obat</a><a href="/e-resep">E-Resep</a><a href="/laboratorium">Laboratorium</a><a href="/info-admin">Info Admin</a>
+      <a href="/staff">Data Pasien</a><a href="/antrean">Antrean</a><a href="/stok-obat">Stok Obat</a><a href="/e-resep">E-Resep</a><a href="/laboratorium">Laboratorium</a><a class="active" href="/info-admin">Info Admin</a>
     </nav>
     <h1>Informasi Akun Admin</h1>
     <div class="info">
