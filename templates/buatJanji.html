@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e7c72">
+  <title>Buat Janji - Medic</title>
+  <style>
+    :root { --ink:#172137; --muted:#68768e; --green:#0e7c72; --green-dark:#14544f; --mint:#f0f7f4; --line:#e2ebe7; --danger:#b42318; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#fff; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    button,input,select,textarea { font:inherit; }
+    .topbar { min-height:34px; display:flex; align-items:center; justify-content:space-between; padding:0 5.4%; color:#e5f4f0; background:var(--green-dark); font-size:11px; }
+    .topbar-location,.topbar-links { display:flex; align-items:center; gap:8px; }
+    .topbar-links { gap:22px; }
+    .nav-wrap { border-bottom:1px solid rgba(226,235,231,.75); background:#fff; }
+    .nav { width:min(1320px,89.2%); min-height:78px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:28px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; color:#fff; background:var(--green); font-size:27px; font-weight:300; }
+    .brand-name { font-size:22px; font-weight:750; letter-spacing:-.06em; }
+    .brand-caption { display:block; margin-top:1px; color:#61728b; font-size:7px; font-weight:700; letter-spacing:.08em; }
+    .nav-links { display:flex; align-items:center; gap:clamp(22px,3vw,44px); }
+    .nav-links a { color:#43516a; font-size:13px; }
+    .nav-links a:hover { color:var(--green); }
+    .button { min-height:43px; display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:0 18px; border:0; border-radius:9px; color:#fff; background:var(--green); font-size:12px; font-weight:700; cursor:pointer; }
+    .button:hover { background:#096b63; }
+    .button:disabled { cursor:not-allowed; opacity:.65; }
+    .button-secondary { color:var(--green); border:1px solid #bcd8d0; background:#fff; }
+    main { min-height:690px; padding:46px 5.4% 70px; background:linear-gradient(180deg,#f7faf8 0,#fff 210px); }
+    .page-wrap { width:min(1180px,100%); margin:auto; }
+    .page-heading { margin-bottom:24px; }
+    .eyebrow { margin:0 0 10px; color:var(--green); font-size:10px; font-weight:750; letter-spacing:.1em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(32px,4vw,44px); letter-spacing:-.055em; }
+    .subtitle { margin:9px 0 0; color:var(--muted); font-size:13px; }
+    .booking-layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,.65fr); align-items:start; gap:22px; }
+    .form-card,.summary-card { border:1px solid var(--line); border-radius:18px; background:#fff; box-shadow:0 16px 42px rgba(24,66,59,.07); }
+    .form-card { overflow:hidden; }
+    .form-section { padding:27px 30px; }
+    .form-section + .form-section { border-top:1px solid var(--line); }
+    .section-title { display:flex; align-items:center; gap:11px; margin:0 0 20px; font-size:17px; }
+    .step-number { width:29px; height:29px; display:grid; place-items:center; border-radius:9px; color:#fff; background:var(--green); font-size:11px; }
+    .schedule-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+    .field { display:flex; flex-direction:column; gap:7px; }
+    .field-full { grid-column:1/-1; }
+    label { color:#3f4c63; font-size:12px; font-weight:700; }
+    .required { color:var(--danger); }
+    input,select,textarea { width:100%; border:1px solid #dce6e2; border-radius:9px; outline:none; color:var(--ink); background:#fff; transition:border-color .2s,box-shadow .2s; }
+    input,select { min-height:44px; padding:0 12px; }
+    textarea { min-height:96px; resize:vertical; padding:12px; }
+    input:focus,select:focus,textarea:focus { border-color:#83bfaf; box-shadow:0 0 0 3px rgba(14,124,114,.09); }
+    .field-error { min-height:15px; color:var(--danger); font-size:10px; }
+    .slot-area { grid-column:1/-1; }
+    .slot-label { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; }
+    .slot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+    .slot { min-height:43px; border:1px solid #d4e4de; border-radius:8px; color:var(--green); background:#f7fbf9; font-size:12px; font-weight:750; cursor:pointer; }
+    .slot:hover:not(:disabled) { border-color:#72ad9c; background:#edf7f3; }
+    .slot.selected { color:#fff; border-color:var(--green); background:var(--green); }
+    .slot:disabled { color:#9aa7a3; border-color:#e7ecea; background:#f1f3f2; text-decoration:line-through; cursor:not-allowed; }
+    .slot-info { grid-column:1/-1; padding:14px; border-radius:9px; color:#60716c; background:#f4f8f6; font-size:12px; line-height:1.5; }
+    .identity-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+    .form-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-top:20px; }
+    .submit-button { min-width:170px; }
+    .summary-card { position:sticky; top:18px; padding:24px; }
+    .summary-card h2 { margin:0 0 18px; font-size:17px; }
+    .summary-icon { width:46px; height:46px; display:grid; place-items:center; margin-bottom:17px; border-radius:14px; color:var(--green); background:#edf6f3; }
+    .summary-icon svg { width:24px; height:24px; }
+    .summary-row { display:grid; grid-template-columns:78px 1fr; gap:8px; padding:10px 0; border-bottom:1px solid #edf1ef; font-size:12px; }
+    .summary-row:last-child { border-bottom:0; }
+    .summary-row span:first-child { color:#82908c; }
+    .summary-row strong { font-weight:700; }
+    .summary-note { margin:16px 0 0; padding:11px 12px; border-radius:9px; color:#5d716a; background:var(--mint); font-size:10px; line-height:1.55; }
+    .api-message { display:none; margin:0 30px 22px; padding:12px 14px; border:1px solid #e9b6b1; border-radius:9px; color:var(--danger); background:#fff7f6; font-size:12px; }
+    .api-message.visible { display:block; }
+    .modal-backdrop { position:fixed; z-index:20; inset:0; display:none; place-items:center; padding:20px; background:rgba(23,33,55,.46); backdrop-filter:blur(4px); }
+    .modal-backdrop.visible { display:grid; }
+    .modal { width:min(500px,100%); padding:30px; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(20,84,79,.22); }
+    .success-mark { width:52px; height:52px; display:grid; place-items:center; margin-bottom:16px; border-radius:50%; color:#fff; background:var(--green); font-size:25px; }
+    .modal h2 { margin:0 0 6px; font-size:25px; }
+    .modal-subtitle { margin:0 0 16px; color:var(--muted); font-size:12px; }
+    .booking-code { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; padding:14px; border-radius:10px; background:var(--mint); }
+    .booking-code strong { color:var(--green-dark); font-size:18px; letter-spacing:.04em; }
+    .copy-button { min-height:34px; padding:0 11px; }
+    .modal-details { display:grid; gap:8px; margin-bottom:14px; font-size:12px; }
+    .reminder { margin:0 0 20px; color:#60716c; font-size:11px; line-height:1.55; }
+    .modal-actions { display:flex; gap:10px; }
+    footer { padding:22px 5.4%; color:#71817c; background:#f8fbf9; font-size:11px; text-align:center; }
+    @media(max-width:820px) {
+      .booking-layout { grid-template-columns:1fr; }
+      .summary-card { position:static; grid-row:1; }
+      .nav-links { gap:18px; }
+      .nav-links a { font-size:12px; }
+    }
+    @media(max-width:600px) {
+      .topbar { padding:0 5.5%; }
+      .topbar-links a { display:none; }
+      .nav { width:89%; min-height:68px; flex-wrap:wrap; gap:0 12px; padding:11px 0; }
+      .brand-mark { width:34px; height:34px; }
+      .brand-name { font-size:20px; }
+      .nav .nav-button { min-height:38px; padding:0 12px; font-size:10px; }
+      .nav-links { order:3; width:100%; justify-content:space-between; gap:9px; padding-top:13px; }
+      .nav-links a { font-size:11px; }
+      main { padding:32px 5.5% 50px; }
+      .schedule-grid,.identity-grid { grid-template-columns:1fr; }
+      .field-full { grid-column:auto; }
+      .form-section { padding:22px 18px; }
+      .slot-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .form-actions { align-items:stretch; flex-direction:column-reverse; }
+      .form-actions .button { width:100%; }
+      .api-message { margin:0 18px 18px; }
+      .summary-card { padding:20px; }
+      .modal { padding:22px 18px; }
+      .modal-actions { flex-direction:column; }
+      .modal-actions .button { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="topbar-location">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      Bandung, Jawa Barat
+    </span>
+    <div class="topbar-links"><a href="/#kontak">Pusat bantuan pasien</a><span>ID&nbsp; / &nbsp;EN</span></div>
+  </div>
+  <div class="nav-wrap">
+    <nav class="nav" aria-label="Navigasi utama">
+      <a class="brand" href="/" aria-label="Medic beranda">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span><span class="brand-name">medic</span><span class="brand-caption">RUMAH SAKIT MEDIC SEHAT</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/">Beranda</a><a href="/#layanan">Layanan</a><a href="/dokter">Cari Dokter</a><a href="/infoKlinik">Tentang Kami</a>
+      </div>
+      <a class="button nav-button" href="/buat-janji">Buat Janji <span aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+  <main>
+    <div class="page-wrap">
+      <header class="page-heading">
+        <p class="eyebrow">Layanan kunjungan</p>
+        <h1>Buat Janji Temu</h1>
+        <p class="subtitle">Pilih dokter, tanggal, dan jam kunjungan Anda secara langsung.</p>
+      </header>
+      <div class="booking-layout">
+        <form class="form-card" id="appointment-form" novalidate>
+          <section class="form-section">
+            <h2 class="section-title"><span class="step-number">1</span>Pilih Dokter &amp; Jadwal</h2>
+            <div class="schedule-grid">
+              <div class="field">
+                <label for="departemen">Departemen / Poli</label>
+                <select id="departemen"><option value="">Semua Departemen</option></select>
+              </div>
+              <div class="field">
+                <label for="dokter">Dokter <span class="required">*</span></label>
+                <select id="dokter" required><option value="">Memuat dokter...</option></select>
+                <span class="field-error" id="dokter-error"></span>
+              </div>
+              <div class="field field-full">
+                <label for="tanggal">Tanggal kunjungan <span class="required">*</span></label>
+                <input type="date" id="tanggal" required>
+                <span class="field-error" id="tanggal-error"></span>
+              </div>
+              <div class="slot-area">
+                <div class="slot-label"><label>Jam kunjungan <span class="required">*</span></label></div>
+                <div class="slot-grid" id="slot-grid"><div class="slot-info">Pilih dokter dan tanggal untuk melihat jam tersedia.</div></div>
+                <span class="field-error" id="jam-error"></span>
+              </div>
+            </div>
+          </section>
+          <section class="form-section">
+            <h2 class="section-title"><span class="step-number">2</span>Identitas Pasien &amp; Keluhan</h2>
+            <div class="identity-grid">
+              <div class="field"><label for="nama">Nama lengkap <span class="required">*</span></label><input type="text" id="nama" minlength="2" maxlength="100" autocomplete="name" required><span class="field-error" id="nama-error"></span></div>
+              <div class="field"><label for="nik">NIK <span class="required">*</span></label><input type="text" id="nik" inputmode="numeric" maxlength="16" required><span class="field-error" id="nik-error"></span></div>
+              <div class="field"><label for="tanggal_lahir">Tanggal lahir <span class="required">*</span></label><input type="date" id="tanggal_lahir" autocomplete="bday" required><span class="field-error" id="tanggal_lahir-error"></span></div>
+              <div class="field"><label for="jenis_kelamin">Jenis kelamin <span class="required">*</span></label><select id="jenis_kelamin" required><option value="">Pilih jenis kelamin</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select><span class="field-error" id="jenis_kelamin-error"></span></div>
+              <div class="field"><label for="no_hp">Nomor HP <span class="required">*</span></label><input type="tel" id="no_hp" inputmode="numeric" maxlength="15" autocomplete="tel" required><span class="field-error" id="no_hp-error"></span></div>
+              <div class="field"><label for="email">Email <span style="font-weight:400">(opsional)</span></label><input type="email" id="email" autocomplete="email"><span class="field-error" id="email-error"></span></div>
+              <div class="field field-full"><label for="keluhan">Keluhan <span class="required">*</span></label><textarea id="keluhan" minlength="3" required></textarea><span class="field-error" id="keluhan-error"></span></div>
+            </div>
+            <div class="api-message" id="api-message" role="alert"></div>
+            <div class="form-actions">
+              <a class="button button-secondary" href="/">Kembali</a>
+              <button class="button submit-button" id="submit-button" type="submit">Buat Janji Temu <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+        </form>
+        <aside class="summary-card" aria-label="Ringkasan pilihan jadwal">
+          <div class="summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v5m8-5v5M3 10h18m-12 4h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <h2>Ringkasan Jadwal</h2>
+          <div class="summary-row"><span>Dokter</span><strong id="summary-dokter">Belum dipilih</strong></div>
+          <div class="summary-row"><span>Departemen</span><strong id="summary-departemen">-</strong></div>
+          <div class="summary-row"><span>Tanggal</span><strong id="summary-tanggal">Belum dipilih</strong></div>
+          <div class="summary-row"><span>Jam</span><strong id="summary-jam">Belum dipilih</strong></div>
+          <p class="summary-note">Harap hadir 15 menit sebelum jadwal kunjungan dan membawa kartu identitas.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <div class="modal-backdrop" id="success-modal" role="dialog" aria-modal="true" aria-labelledby="success-title">
+    <div class="modal">
+      <div class="success-mark" aria-hidden="true">✓</div>
+      <h2 id="success-title">Janji Temu Berhasil</h2>
+      <p class="modal-subtitle">Pendaftaran kunjungan Anda telah diterima.</p>
+      <div class="booking-code"><div><small>Kode Booking</small><br><strong id="modal-code"></strong></div><button class="button copy-button" id="copy-code" type="button">Salin Kode</button></div>
+      <div class="modal-details"><div><strong id="modal-dokter"></strong></div><div id="modal-departemen"></div><div id="modal-tanggal"></div><div id="modal-jam"></div><div>Status: <strong id="modal-status">menunggu</strong></div></div>
+      <p class="reminder">Pengingat: hadir 15 menit sebelum jadwal kunjungan dan membawa kartu identitas.</p>
+      <div class="modal-actions"><button class="button button-secondary" id="new-appointment" type="button">Buat Janji Lain</button><a class="button" href="/">Kembali ke Beranda</a></div>
+    </div>
+  </div>
+  <footer>© 2026 Medic. Merawat dengan sepenuh hati.</footer>
+  <script>
+    const dokterSelect=document.querySelector("#dokter");
+    const departemenSelect=document.querySelector("#departemen");
+    const tanggalInput=document.querySelector("#tanggal");
+    const slotGrid=document.querySelector("#slot-grid");
+    const form=document.querySelector("#appointment-form");
+    const submitButton=document.querySelector("#submit-button");
+    const apiMessage=document.querySelector("#api-message");
+    let doctors=[],selectedSlot="";
+    const parts=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).reduce((o,p)=>{if(p.type!=="literal")o[p.type]=p.value;return o;},{});
+    const today=`${parts.year}-${parts.month}-${parts.day}`;
+    tanggalInput.min=today;
+    tanggalInput.value=today;
+
+    function formatDate(dateString){if(!dateString)return "Belum dipilih";const d=new Date(dateString+"T00:00:00");return new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(d);}
+    function showFieldError(id,message){document.querySelector("#"+id+"-error").textContent=message;}
+    function clearFieldErrors(){document.querySelectorAll(".field-error").forEach(e=>e.textContent="");}
+    function getSelectedDoctor(){return doctors.find(d=>String(d.id)===dokterSelect.value);}
+    function updateSummary(){
+      const d=getSelectedDoctor();
+      document.querySelector("#summary-dokter").textContent=d?d.nama_dokter:"Belum dipilih";
+      document.querySelector("#summary-departemen").textContent=d?d.departemen:"-";
+      document.querySelector("#summary-tanggal").textContent=formatDate(tanggalInput.value);
+      document.querySelector("#summary-jam").textContent=selectedSlot||"Belum dipilih";
+    }
+    async function loadDoctors(departemen=""){
+      try{
+        const url=departemen?"/api/dokter?departemen="+encodeURIComponent(departemen):"/api/dokter";
+        const response=await fetch(url),data=await response.json();
+        if(!response.ok)throw new Error(data.detail||"Gagal memuat daftar dokter.");
+        doctors=data;
+        dokterSelect.innerHTML='<option value="">Pilih dokter</option>';
+        data.forEach(d=>{const o=document.createElement("option");o.value=d.id;o.textContent=d.nama_dokter+" - "+d.departemen;dokterSelect.appendChild(o);});
+        if(!departemen){const departments=[...new Set(data.map(d=>d.departemen))].sort();departemenSelect.innerHTML='<option value="">Semua Departemen</option>';departments.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;departemenSelect.appendChild(o);});}
+        selectedSlot="";
+        slotGrid.innerHTML='<div class="slot-info">Pilih dokter dan tanggal untuk melihat jam tersedia.</div>';
+        updateSummary();
+      }catch(error){dokterSelect.innerHTML='<option value="">Dokter gagal dimuat</option>';apiMessage.textContent=error.message;apiMessage.classList.add("visible");}
+    }
+    async function loadSlots(){
+      selectedSlot="";
+      updateSummary();
+      const id=dokterSelect.value,tanggal=tanggalInput.value;
+      if(!id||!tanggal){slotGrid.innerHTML='<div class="slot-info">Pilih dokter dan tanggal untuk melihat jam tersedia.</div>';return;}
+      slotGrid.innerHTML='<div class="slot-info">Memuat jadwal tersedia...</div>';
+      try{
+        const response=await fetch("/api/dokter/"+encodeURIComponent(id)+"/slot?tanggal="+encodeURIComponent(tanggal)),data=await response.json();
+        if(!response.ok)throw new Error(data.detail||"Gagal memuat slot jam.");
+        if(data.pesan){slotGrid.innerHTML='<div class="slot-info">'+data.pesan+"</div>";return;}
+        if(!data.slots.length){slotGrid.innerHTML='<div class="slot-info">Tidak ada slot tersedia pada tanggal ini.</div>';return;}
+        slotGrid.innerHTML="";
+        data.slots.forEach(slot=>{
+          const b=document.createElement("button");b.type="button";b.className="slot";b.textContent=slot.jam;b.disabled=!slot.tersedia;
+          if(!slot.tersedia)b.title="Jam sudah terisi";
+          b.addEventListener("click",()=>{document.querySelectorAll(".slot").forEach(i=>i.classList.remove("selected"));b.classList.add("selected");selectedSlot=slot.jam;showFieldError("jam","");updateSummary();});
+          slotGrid.appendChild(b);
+        });
+      }catch(error){slotGrid.innerHTML='<div class="slot-info">'+error.message+"</div>";}
+    }
+    departemenSelect.addEventListener("change",()=>loadDoctors(departemenSelect.value));
+    dokterSelect.addEventListener("change",()=>{showFieldError("dokter","");updateSummary();loadSlots();});
+    tanggalInput.addEventListener("change",()=>{showFieldError("tanggal","");updateSummary();loadSlots();});
+    function validateForm(){
+      clearFieldErrors();let valid=true;
+      const nama=document.querySelector("#nama").value.trim(),nik=document.querySelector("#nik").value.trim(),tgl=document.querySelector("#tanggal_lahir").value,jk=document.querySelector("#jenis_kelamin").value,hp=document.querySelector("#no_hp").value.trim(),email=document.querySelector("#email").value.trim(),keluhan=document.querySelector("#keluhan").value.trim();
+      if(!dokterSelect.value){showFieldError("dokter","Pilih dokter.");valid=false;}
+      if(!tanggalInput.value){showFieldError("tanggal","Pilih tanggal kunjungan.");valid=false;}
+      if(!selectedSlot){showFieldError("jam","Pilih jam kunjungan.");valid=false;}
+      if(nama.length<2){showFieldError("nama","Nama minimal 2 karakter.");valid=false;}
+      if(!/^\d{16}$/.test(nik)){showFieldError("nik","NIK harus tepat 16 digit angka.");valid=false;}
+      if(!tgl){showFieldError("tanggal_lahir","Tanggal lahir wajib diisi.");valid=false;}
+      if(!["L","P"].includes(jk)){showFieldError("jenis_kelamin","Pilih jenis kelamin.");valid=false;}
+      if(!/^\d{10,15}$/.test(hp)){showFieldError("no_hp","Nomor HP harus 10-15 digit angka.");valid=false;}
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showFieldError("email","Format email tidak valid.");valid=false;}
+      if(keluhan.length<3){showFieldError("keluhan","Keluhan minimal 3 karakter.");valid=false;}
+      return valid;
+    }
+    async function submitAppointment(e){
+      e.preventDefault();apiMessage.classList.remove("visible");apiMessage.textContent="";
+      if(!validateForm())return;
+      submitButton.disabled=true;submitButton.textContent="Memproses...";
+      const payload={dokter_id:Number(dokterSelect.value),tanggal_kunjungan:tanggalInput.value,jam_kunjungan:selectedSlot,nama:document.querySelector("#nama").value.trim(),nik:document.querySelector("#nik").value.trim(),tanggal_lahir:document.querySelector("#tanggal_lahir").value,jenis_kelamin:document.querySelector("#jenis_kelamin").value,no_hp:document.querySelector("#no_hp").value.trim(),email:document.querySelector("#email").value.trim()||null,keluhan:document.querySelector("#keluhan").value.trim()};
+      try{
+        const response=await fetch("/api/janji-temu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),data=await response.json();
+        if(!response.ok){if(response.status===409)await loadSlots();throw{detail:data.detail||"Gagal membuat janji temu."};}
+        document.querySelector("#modal-code").textContent=data.kode_booking;
+        document.querySelector("#modal-dokter").textContent=data.nama_dokter;
+        document.querySelector("#modal-departemen").textContent=data.departemen;
+        document.querySelector("#modal-tanggal").textContent=formatDate(data.tanggal_kunjungan);
+        document.querySelector("#modal-jam").textContent=data.jam_kunjungan+" WIB";
+        document.querySelector("#modal-status").textContent=data.status;
+        document.querySelector("#success-modal").classList.add("visible");
+      }catch(error){apiMessage.textContent=error.detail||"Terjadi kesalahan saat membuat janji temu.";apiMessage.classList.add("visible");}
+      finally{submitButton.disabled=false;submitButton.innerHTML='Buat Janji Temu <span aria-hidden="true">→</span>'; }
+    }
+    form.addEventListener("submit",submitAppointment);
+    document.querySelector("#copy-code").addEventListener("click",async()=>{
+      const code=document.querySelector("#modal-code").textContent;
+      try{await navigator.clipboard.writeText(code);document.querySelector("#copy-code").textContent="Tersalin";}catch(_){
+        const range=document.createRange();range.selectNode(document.querySelector("#modal-code"));window.getSelection().removeAllRanges();window.getSelection().addRange(range);
+      }
+    });
+    document.querySelector("#new-appointment").addEventListener("click",()=>{
+      document.querySelector("#success-modal").classList.remove("visible");form.reset();tanggalInput.min=today;tanggalInput.value=today;selectedSlot="";apiMessage.classList.remove("visible");clearFieldErrors();loadSlots();updateSummary();
+    });
+    loadDoctors();
+  </script>
+</body>
+</html>

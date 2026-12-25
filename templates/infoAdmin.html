@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informasi Admin - Medic</title>
+  <style>
+    :root { --green:#087c72; --ink:#172137; --line:#dfe7e4; --muted:#75827e; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; color:var(--ink); background:#f4f8f6; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .card { width:min(620px,100%); border:1px solid var(--line); border-radius:16px; background:#fff; box-shadow:0 20px 60px rgba(23,33,55,.08); padding:32px; }
+    h1 { margin:0 0 24px; }
+    .info { display:grid; gap:12px; }
+    .row { display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid #edf1ef; padding:12px 0; }
+    .label { color:var(--muted); }
+    .actions { display:flex; justify-content:flex-end; margin-top:24px; }
+    .button { height:40px; border:0; display:inline-flex; align-items:center; border-radius:8px; background:var(--green); color:#fff; padding:0 16px; text-decoration:none; font-weight:700; cursor:pointer; }
+    .section { margin-top:24px; border-top:1px solid #edf1ef; padding-top:20px; }
+    .section h2 { margin:0 0 14px; font-size:16px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .field { display:grid; gap:6px; color:var(--muted); font-size:12px; }
+    .field input, .field select { width:100%; height:40px; border:1px solid var(--line); border-radius:8px; padding:0 10px; }
+    .full { grid-column:1/-1; }
+    .message { min-height:18px; color:#c94b45; font-size:12px; }
+    .message.success { color:var(--green); }
+    @media (max-width:600px) { .form-grid { grid-template-columns:1fr; } .full { grid-column:auto; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Informasi Akun Admin</h1>
+    <div class="info">
+      <div class="row"><span class="label">Nama Lengkap</span><strong>{{ admin.nama_lengkap }}</strong></div>
+      <div class="row"><span class="label">Username</span><strong>{{ admin.username }}</strong></div>
+      <div class="row"><span class="label">Role</span><strong>{{ admin.role }}</strong></div>
+      <div class="row"><span class="label">Status</span><strong>{% if admin.is_active %}Aktif{% else %}Tidak aktif{% endif %}</strong></div>
+    </div>
+    <section class="section">
+      <h2>Buat Akun Baru</h2>
+      <form id="createAccountForm">
+        <div class="form-grid">
+          <label class="field">Nama Lengkap<input name="nama_lengkap" minlength="3" maxlength="100" required></label>
+          <label class="field">Username<input name="username" minlength="4" maxlength="35" pattern="[a-zA-Z0-9_]+" required></label>
+          <label class="field">Role
+            <select name="role" required>
+              <option value="admin">Admin</option>
+              <option value="dokter">Dokter</option>
+              <option value="farmasi_lab">Farmasi / Lab</option>
+            </select>
+          </label>
+          <label class="field">Password<input name="password" type="password" minlength="6" maxlength="64" required></label>
+          <div class="full message" id="createMessage"></div>
+          <div class="full"><button class="button" type="submit">Simpan Akun</button></div>
+        </div>
+      </form>
+    </section>
+
+    <section class="section">
+      <h2>Ganti Password Admin</h2>
+      <form id="passwordForm">
+        <div class="form-grid">
+          <label class="field">Password Baru<input name="password" type="password" minlength="6" maxlength="64" required></label>
+          <label class="field">Konfirmasi Password<input name="password_confirmation" type="password" minlength="6" maxlength="64" required></label>
+          <div class="full message" id="passwordMessage"></div>
+          <div class="full"><button class="button" type="submit">Simpan Password</button></div>
+        </div>
+      </form>
+    </section>
+
+    <div class="actions"><a class="button" href="/staff">Kembali</a></div>
+  </main>
+  <script>
+    const createForm = document.getElementById("createAccountForm");
+    const createMessage = document.getElementById("createMessage");
+
+    createForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      createMessage.className = "full message";
+      createMessage.textContent = "";
+      const payload = Object.fromEntries(new FormData(createForm));
+      try {
+        const response = await fetch("/register", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Gagal membuat akun.");
+        createMessage.className = "full message success";
+        createMessage.textContent = result.pesan;
+        createForm.reset();
+      } catch (error) {
+        createMessage.textContent = error.message;
+      }
+    });
+
+    const passwordForm = document.getElementById("passwordForm");
+    const passwordMessage = document.getElementById("passwordMessage");
+
+    passwordForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      passwordMessage.className = "full message";
+      passwordMessage.textContent = "";
+      const payload = Object.fromEntries(new FormData(passwordForm));
+      try {
+        const response = await fetch("/api/admin/password", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Gagal mengganti password.");
+        passwordMessage.className = "full message success";
+        passwordMessage.textContent = result.pesan;
+        passwordForm.reset();
+      } catch (error) {
+        passwordMessage.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>

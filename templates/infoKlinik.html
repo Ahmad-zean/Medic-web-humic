@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e7c72">
+  <meta name="description" content="Kenali Medic, klinik yang mendampingi perjalanan kesehatan Anda dengan perawatan yang penuh perhatian.">
+  <title>Tentang Kami — Medic</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172137;
+      --muted: #64736f;
+      --green: #0e7c72;
+      --green-dark: #14544f;
+      --mint: #f0f7f4;
+      --line: #e2ebe7;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--white);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5.4%;
+      color: #e5f4f0;
+      background: var(--green-dark);
+      font-size: 11px;
+      letter-spacing: .02em;
+    }
+
+    .location, .topbar-links { display: inline-flex; align-items: center; gap: 8px; }
+    .location svg { width: 13px; height: 13px; }
+    .topbar-links { gap: 22px; }
+
+    .nav-wrap { background: rgba(255,255,255,.97); border-bottom: 1px solid rgba(226,235,231,.75); }
+
+    .nav {
+      width: min(1320px, 89.2%);
+      min-height: 78px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--green);
+      font-size: 27px;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .brand-name { font-size: 22px; font-weight: 750; letter-spacing: -.06em; }
+    .brand-caption { display: block; margin-top: 1px; color: #61728b; font-size: 7px; font-weight: 700; letter-spacing: .08em; }
+    .nav-links { display: flex; align-items: center; gap: clamp(22px, 3vw, 44px); }
+    .nav-links a { color: #43516a; font-size: 13px; transition: color .2s ease; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--green); }
+    .nav-links a[aria-current="page"] { font-weight: 700; }
+
+    .button {
+      min-height: 43px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); background: #096b63; box-shadow: 0 10px 24px rgba(14,124,114,.18); }
+    .button-small { min-height: 42px; padding: 0 18px; }
+
+    .hero { background: var(--mint); }
+    .hero-inner {
+      width: min(1320px, 89.2%);
+      min-height: 390px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr .9fr;
+      align-items: center;
+      gap: clamp(40px, 7vw, 90px);
+      padding: 48px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 15px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    h1 { max-width: 550px; margin: 0; font-size: clamp(36px, 4.1vw, 53px); letter-spacing: -.06em; line-height: 1.08; }
+    .hero-copy { max-width: 485px; margin: 17px 0 23px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+
+    .clinic-art {
+      position: relative;
+      min-height: 300px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.85);
+      border-radius: 20px;
+      background: linear-gradient(135deg, #dcebe1 0%, #f1e7d8 52%, #d2e1d8 100%);
+      box-shadow: 0 20px 55px rgba(24,66,59,.12);
+    }
+
+    .clinic-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .art-label {
+      position: absolute;
+      right: 15px;
+      bottom: 15px;
+      left: 15px;
+      width: fit-content;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 13px;
+      border: 1px solid rgba(226,235,231,.8);
+      border-radius: 10px;
+      color: var(--ink);
+      background: rgba(255,255,255,.93);
+      box-shadow: 0 8px 24px rgba(24,66,59,.1);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .art-label svg { position: static; width: 17px; height: 17px; color: var(--green); }
+
+    .section { width: min(1180px, 89.2%); margin: auto; padding: 55px 0; }
+    .approach { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 50px; }
+    .approach h2, .section-title { margin: 0; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.045em; line-height: 1.2; }
+    .approach-copy { color: #71817c; font-size: 13px; line-height: 1.75; }
+    .approach-copy p { margin: 0 0 11px; }
+    .approach-copy strong { color: var(--green); font-size: 11px; }
+
+    .values-section { background: var(--mint); }
+    .values-inner { width: min(1180px, 89.2%); margin: auto; padding: 49px 0 55px; }
+    .section-title { margin-bottom: 24px; font-size: clamp(24px, 3vw, 31px); }
+    .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    .value-card {
+      min-height: 128px;
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+
+    .value-number { display: block; margin-bottom: 11px; color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+    .value-card h3 { margin: 0 0 7px; font-size: 13px; letter-spacing: -.015em; }
+    .value-card p { margin: 0; color: #788780; font-size: 10px; line-height: 1.65; }
+
+    .journey { padding-top: 48px; padding-bottom: 50px; }
+    .journey .eyebrow { margin-bottom: 10px; }
+    .journey-intro { margin: 9px 0 19px; color: #71817c; font-size: 12px; }
+    .journey-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    .step {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 15px;
+      border-radius: 9px;
+      background: var(--mint);
+    }
+
+    .step-number { color: var(--green); font-size: 9px; font-weight: 800; }
+    .step strong { font-size: 11px; }
+
+    .cta-wrap { padding: 0 5.4% 24px; background: #f7faf8; }
+    .cta {
+      width: min(1180px, 100%);
+      min-height: 112px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 25px 32px;
+      border-radius: 13px;
+      color: #e6f4f0;
+      background: var(--green-dark);
+    }
+
+    .cta h2 { margin: 0; font-size: clamp(19px, 2.5vw, 25px); letter-spacing: -.035em; }
+    .cta p { margin: 8px 0 0; color: #c1d9d2; font-size: 11px; }
+    .cta .button { flex: 0 0 auto; color: var(--green-dark); background: #fff; }
+    .cta .button:hover { color: var(--green); background: #f2faf6; }
+    footer { padding: 19px 5.4%; color: #71817c; background: #f7faf8; font-size: 11px; text-align: center; }
+
+    @media (max-width: 800px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 28px; padding: 42px 0; }
+      .clinic-art { min-height: 280px; }
+      .approach { gap: 28px; }
+      .nav-links { gap: 17px; }
+      .nav-links a { font-size: 12px; }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 0 5.5%; }
+      .topbar-links a { display: none; }
+      .nav { width: 89%; min-height: 68px; flex-wrap: wrap; gap: 0 12px; padding: 11px 0; }
+      .brand-mark { width: 34px; height: 34px; }
+      .brand-name { font-size: 20px; }
+      .nav > .button { min-height: 38px; padding: 0 12px; font-size: 10px; }
+      .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 9px; padding-top: 13px; }
+      .nav-links a { font-size: 11px; }
+      .hero-inner { width: 89%; padding: 38px 0; }
+      h1 { font-size: clamp(36px, 10vw, 48px); }
+      .clinic-art { min-height: 245px; border-radius: 16px; }
+      .section { padding: 42px 0; }
+      .approach { grid-template-columns: 1fr; gap: 16px; }
+      .values-inner { width: 89%; padding: 42px 0; }
+      .value-grid, .journey-steps { grid-template-columns: 1fr; gap: 11px; }
+      .value-card { min-height: 0; }
+      .cta-wrap { padding: 0 5.5% 18px; }
+      .cta { align-items: flex-start; flex-direction: column; padding: 24px 21px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="location">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      Bandung, Jawa Barat
+    </span>
+    <div class="topbar-links"><a href="#kontak">Pusat bantuan pasien</a><span>ID&nbsp; / &nbsp;EN</span></div>
+  </div>
+
+  <div class="nav-wrap">
+    <nav class="nav" aria-label="Navigasi utama">
+      <a class="brand" href="/" aria-label="Medic beranda">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span><span class="brand-name">medic</span><span class="brand-caption">RUMAH SAKIT MEDIC SEHAT</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/">Beranda</a>
+        <a href="/#layanan">Layanan</a>
+        <a href="/dokter">Cari Dokter</a>
+        <a href="/infoKlinik" aria-current="page">Tentang Kami</a>
+      </div>
+      <a class="button button-small" href="/buat-janji">Buat Janji <span aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div>
+          <p class="eyebrow">Tentang Medic</p>
+          <h1 id="hero-title">Bukan sekadar merawat. Kami mendengarkan.</h1>
+          <p class="hero-copy">Kami percaya setiap pasien memiliki cerita yang berbeda. Karena itu, perawatan dimulai dengan memahami kebutuhan Anda.</p>
+          <a class="button" href="/dokter">Jelajahi layanan <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="clinic-art" role="img" aria-label="Ilustrasi ruang tunggu klinik yang nyaman">
+          <svg viewBox="0 0 640 390" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="room" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8f2e7"/><stop offset="1" stop-color="#d9e8dc"/></linearGradient>
+              <linearGradient id="window" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9eee1"/><stop offset="1" stop-color="#a7cbb4"/></linearGradient>
+              <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#c59b67"/><stop offset=".5" stop-color="#e3c697"/><stop offset="1" stop-color="#b88752"/></linearGradient>
+            </defs>
+            <rect width="640" height="390" fill="url(#room)"/>
+            <path d="M0 0h640v249H0z" fill="#f3f0e7"/>
+            <path d="M28 34h246v206H28z" fill="url(#window)" stroke="#fff" stroke-width="12"/>
+            <path d="M146 34v206M28 138h246" stroke="#fff" stroke-width="8"/>
+            <path d="M0 245h640v145H0z" fill="#d8c6a9"/>
+            <path d="M0 255h640v12H0z" fill="#c6ad88"/>
+            <path d="M470 0h170v249H470z" fill="#f7f1e6"/>
+            <path d="M500 0h11v247h-11zm23 0h7v247h-7zm24 0h12v247h-12zm27 0h8v247h-8zm24 0h12v247h-12z" fill="url(#wood)" opacity=".9"/>
+            <path d="M305 172c8-65 57-108 127-108" fill="none" stroke="#fff" stroke-width="8" opacity=".8"/>
+            <path d="M308 171c8-59 51-95 110-95" fill="none" stroke="#d4b77e" stroke-width="2" opacity=".8"/>
+            <path d="M331 251c5-25 16-39 34-40 20 1 30 18 31 42" fill="#688f68"/>
+            <path d="M348 215c-18-15-22-31-16-47 20 4 31 18 30 40m11 5c1-22 12-36 32-40 5 17-2 33-20 47m-24-11c-8-28-3-47 14-58 15 16 15 35 0 57" fill="#60845e"/>
+            <path d="M340 249h58l-7 32h-44z" fill="#c89568"/>
+            <path d="M339 248h60v9h-60z" fill="#b77e50"/>
+            <path d="M85 300c4-30 20-44 51-44 30 0 45 14 49 44v28H85z" fill="#81907d"/>
+            <path d="M78 299h114v18H78z" rx="8" fill="#74836f"/>
+            <path d="M89 315v39m94-39v39" stroke="#8b7557" stroke-width="7"/>
+            <path d="M415 294c4-28 18-40 48-40s45 12 49 40v26H415z" fill="#8a9683"/>
+            <path d="M405 293h116v18H405z" fill="#788775"/>
+            <path d="M419 311v41m95-41v41" stroke="#8b7557" stroke-width="7"/>
+            <ellipse cx="327" cy="321" rx="96" ry="17" fill="#b89971"/>
+            <path d="M242 315h170l-14 17H256z" fill="#d5b68b"/>
+            <path d="M274 331v25m108-25v25" stroke="#967d5d" stroke-width="8"/>
+            <path d="M34 238c0-25 8-44 24-57m-25 55c-2-26-14-42-32-49m48 28c10-25 25-35 45-31m-48 21c-6-32 1-52 21-62" fill="none" stroke="#527b55" stroke-width="8" stroke-linecap="round"/>
+            <path d="M10 241h77l-8 29H18z" fill="#ad815e"/>
+          </svg>
+          <span class="art-label">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Ruang yang nyaman, perawatan penuh perhatian
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section approach" aria-labelledby="approach-title">
+      <div>
+        <p class="eyebrow">Pendekatan kami</p>
+        <h2 id="approach-title">Perawatan dimulai dengan memahami kebutuhan Anda.</h2>
+      </div>
+      <div class="approach-copy">
+        <p>Kami percaya setiap pasien memiliki cerita yang berbeda. Karena itu, perawatan dimulai dengan memahami kebutuhan Anda.</p>
+        <strong>Bukan sekadar merawat. Kami mendengarkan.</strong>
+      </div>
+    </section>
+
+    <section class="values-section" aria-labelledby="values-title">
+      <div class="values-inner">
+        <p class="eyebrow">Prinsip pelayanan</p>
+        <h2 class="section-title" id="values-title">Perhatian yang terasa dalam setiap langkah.</h2>
+        <div class="value-grid">
+          <article class="value-card">
+            <span class="value-number">01</span>
+            <h3>Pendekatan yang personal</h3>
+            <p>Rencana perawatan yang dibicarakan bersama Anda.</p>
+          </article>
+          <article class="value-card">
+            <span class="value-number">02</span>
+            <h3>Layanan yang terhubung</h3>
+            <p>Dari konsultasi, pemeriksaan, hingga tindak lanjut.</p>
+          </article>
+          <article class="value-card">
+            <span class="value-number">03</span>
+            <h3>Informasi yang mudah dipahami</h3>
+            <p>Penjelasan yang jelas untuk keputusan yang lebih tenang.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section journey" aria-labelledby="journey-title">
+      <p class="eyebrow">Perawatan yang terhubung</p>
+      <h2 class="section-title" id="journey-title">Dari konsultasi hingga tindak lanjut.</h2>
+      <p class="journey-intro">Dari konsultasi, pemeriksaan, hingga tindak lanjut.</p>
+      <div class="journey-steps">
+        <div class="step"><span class="step-number">01</span><strong>Konsultasi</strong></div>
+        <div class="step"><span class="step-number">02</span><strong>Pemeriksaan</strong></div>
+        <div class="step"><span class="step-number">03</span><strong>Tindak lanjut</strong></div>
+      </div>
+    </section>
+
+    <section class="cta-wrap" id="kontak" aria-labelledby="cta-title">
+      <div class="cta">
+        <div>
+          <h2 id="cta-title">Langkah kecil hari ini, untuk sehat yang lebih berarti.</h2>
+          <p>Jadwalkan konsultasi atau hubungi tim kami untuk bantuan.</p>
+        </div>
+        <a class="button" href="/dokter">Buat janji sekarang <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2026 Medic. Merawat dengan sepenuh hati.</footer>
+</body>
+</html>

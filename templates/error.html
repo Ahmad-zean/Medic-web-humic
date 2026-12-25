@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e7c72">
+  <title>Medic — {{ status_code }}</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172137;
+      --muted: #64736f;
+      --green: #0e7c72;
+      --green-dark: #14544f;
+      --mint: #f0f7f4;
+      --line: #e2ebe7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      color: var(--ink);
+      background: #fff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5.4%;
+      color: #e5f4f0;
+      background: var(--green-dark);
+      font-size: 11px;
+      letter-spacing: .02em;
+    }
+
+    .location { display: inline-flex; align-items: center; gap: 8px; }
+    .location svg { width: 13px; height: 13px; }
+    .language { letter-spacing: .04em; }
+
+    main {
+      width: min(1120px, 89%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr .8fr;
+      align-items: center;
+      gap: clamp(40px, 8vw, 110px);
+      padding: 64px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 15px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .code {
+      display: inline-block;
+      margin-bottom: 15px;
+      color: #cfe7dd;
+      font-size: clamp(82px, 12vw, 142px);
+      font-weight: 800;
+      letter-spacing: -.09em;
+      line-height: .9;
+    }
+
+    h1 { max-width: 500px; margin: 0; font-size: clamp(32px, 4vw, 48px); letter-spacing: -.06em; line-height: 1.12; }
+    .description { max-width: 450px; margin: 17px 0 25px; color: var(--muted); font-size: 15px; line-height: 1.75; }
+
+    .button {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 19px;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); background: #096b63; box-shadow: 0 10px 24px rgba(14,124,114,.18); }
+    .button svg { width: 16px; height: 16px; }
+
+    .illustration {
+      position: relative;
+      min-height: 350px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid #e8f1ed;
+      border-radius: 28px;
+      background: radial-gradient(circle at 50% 42%, #fff 0 17%, transparent 17.5%),
+        radial-gradient(ellipse at 50% 105%, #c4e1d5 0 38%, transparent 38.5%),
+        linear-gradient(145deg, #eff8f3, #dcefe6);
+    }
+
+    .illustration::before, .illustration::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border: 1px solid rgba(14,124,114,.15);
+      border-radius: 50%;
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+
+    .illustration::before { width: 245px; height: 245px; }
+    .illustration::after { width: 300px; height: 300px; }
+
+    .symbol {
+      position: relative;
+      z-index: 1;
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      border: 10px solid rgba(255,255,255,.55);
+      border-radius: 36px;
+      color: white;
+      background: linear-gradient(145deg, #24978a, #087267);
+      box-shadow: 0 20px 45px rgba(14,100,88,.2);
+      transform: rotate(-8deg);
+    }
+
+    .symbol svg { width: 48px; height: 48px; transform: rotate(8deg); }
+
+    .help-card {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      left: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba(226,235,231,.9);
+      border-radius: 14px;
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 12px 30px rgba(24,66,59,.1);
+    }
+
+    .help-icon {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--green);
+      background: #e9f5ef;
+    }
+
+    .help-icon svg { width: 19px; height: 19px; }
+    .help-card strong { display: block; margin-bottom: 4px; font-size: 12px; }
+    .help-card span { color: #7a8984; font-size: 10px; }
+    footer { padding: 20px 5.4%; color: #71817c; background: #f8fbf9; font-size: 11px; text-align: center; }
+
+    @media (max-width: 700px) {
+      main { grid-template-columns: 1fr; gap: 34px; padding: 48px 0; }
+      .illustration { min-height: 280px; }
+      .code { font-size: 92px; }
+    }
+
+    @media (max-width: 420px) {
+      .topbar { padding: 0 5.5%; }
+      .illustration { min-height: 245px; }
+      .illustration::before { width: 205px; height: 205px; }
+      .illustration::after { width: 255px; height: 255px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="location">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      Bandung, Jawa Barat
+    </span>
+    <span class="language">ID&nbsp; / &nbsp;EN</span>
+  </header>
+
+  <main>
+    <section aria-labelledby="error-title">
+      <p class="eyebrow">Sepertinya ada kendala</p>
+      <span class="code" aria-label="Kode error {{ status_code }}">{{ status_code }}</span>
+      <h1 id="error-title">{{ detail or "Halaman yang Anda cari tidak ditemukan." }}</h1>
+      <p class="description">Anda dapat kembali ke beranda atau login dengan akun yang memiliki akses sesuai.</p>
+      <a class="button" href="/">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Kembali ke Beranda
+      </a>
+    </section>
+
+    <div class="illustration" aria-label="Ilustrasi simbol kesehatan">
+      <div class="symbol">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 7v34M7 24h34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-opacity=".48" stroke-width="1.5"/></svg>
+      </div>
+      <div class="help-card">
+        <span class="help-icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span><strong>Kami siap membantu</strong><span>Temukan kembali layanan Medic.</span></span>
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2026 Medic. Merawat dengan sepenuh hati.</footer>
+</body>
+</html>

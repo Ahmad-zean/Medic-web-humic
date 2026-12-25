@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e7c72">
+  <meta name="description" content="Temukan dokter Medic sesuai kebutuhan kesehatan Anda dan keluarga.">
+  <title>Cari Dokter — Medic</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172137;
+      --muted: #64736f;
+      --green: #0e7c72;
+      --green-dark: #14544f;
+      --mint: #f0f7f4;
+      --line: #e2ebe7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: #fff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5.4%;
+      color: #e5f4f0;
+      background: var(--green-dark);
+      font-size: 11px;
+      letter-spacing: .02em;
+    }
+
+    .location, .topbar-links { display: inline-flex; align-items: center; gap: 8px; }
+    .location svg { width: 13px; height: 13px; }
+    .topbar-links { gap: 22px; }
+    .topbar a:hover { color: #fff; }
+
+    .nav-wrap { border-bottom: 1px solid rgba(226,235,231,.75); }
+
+    .nav {
+      width: min(1320px, 89.2%);
+      min-height: 78px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 10px; }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--green);
+      font-size: 27px;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .brand-name { font-size: 22px; font-weight: 750; letter-spacing: -.06em; }
+    .brand-caption { display: block; margin-top: 1px; color: #61728b; font-size: 7px; font-weight: 700; letter-spacing: .08em; }
+    .nav-links { display: flex; align-items: center; gap: clamp(22px, 3vw, 44px); }
+    .nav-links a { color: #43516a; font-size: 13px; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--green); }
+    .nav-links a[aria-current="page"] { font-weight: 700; }
+
+    .button {
+      min-height: 43px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--green);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); background: #096b63; box-shadow: 0 10px 24px rgba(14,124,114,.18); }
+    .button-small { min-height: 42px; padding: 0 18px; }
+
+    main { width: min(1180px, 89.2%); margin: auto; padding: 55px 0 78px; }
+
+    .page-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 27px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(32px, 4vw, 43px); letter-spacing: -.055em; line-height: 1.15; }
+    .subtitle { margin: 10px 0 0; color: #73817d; font-size: 13px; line-height: 1.6; }
+    .more-link { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 3px; color: var(--green); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .more-link:hover { color: #075f58; }
+
+    .search-row { display: flex; justify-content: flex-end; margin-bottom: 18px; }
+    .search-wrap { position: relative; width: min(100%, 310px); }
+
+    .search-wrap svg {
+      position: absolute;
+      top: 50%;
+      left: 13px;
+      width: 17px;
+      height: 17px;
+      color: #81928c;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .search {
+      width: 100%;
+      min-height: 42px;
+      padding: 0 13px 0 40px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+      font-size: 12px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .search:focus { border-color: #8bc7b7; box-shadow: 0 0 0 3px rgba(14,124,114,.1); }
+    .doctor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+
+    .doctor-card {
+      overflow: hidden;
+      border: 1px solid #e1e9e5;
+      border-radius: 12px;
+      background: #fff;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .doctor-card:hover { transform: translateY(-3px); border-color: #c8dfd5; box-shadow: 0 14px 34px rgba(24,66,59,.08); }
+    .portrait { position: relative; height: 205px; overflow: hidden; background: #e8eee6; }
+    .portrait svg { width: 100%; height: 100%; display: block; }
+
+    .portrait-label {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 20px;
+      color: #31574e;
+      background: rgba(255,255,255,.82);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .card-content { padding: 16px 16px 15px; }
+    .card-content h2 { margin: 0; font-size: 15px; font-weight: 720; letter-spacing: -.025em; }
+    .specialty { margin: 7px 0 13px; color: var(--green); font-size: 11px; }
+    .availability { display: flex; align-items: center; gap: 7px; color: #75827f; font-size: 10px; }
+    .availability svg { width: 14px; height: 14px; color: #607890; }
+
+    details { margin-top: 12px; }
+
+    summary {
+      min-height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 6px;
+      color: var(--green);
+      background: #f0f7f4;
+      font-size: 10px;
+      font-weight: 700;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "→"; font-size: 14px; transition: transform .2s ease; }
+    details[open] summary::after { transform: rotate(90deg); }
+    .schedule-note { margin: 10px 2px 0; color: #65756f; font-size: 11px; line-height: 1.6; }
+
+    .empty-state {
+      display: none;
+      padding: 28px;
+      border: 1px dashed #cbdcd4;
+      border-radius: 12px;
+      color: var(--muted);
+      background: #f8fbf9;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .empty-state.is-visible { display: block; }
+
+    footer { padding: 22px 5.4%; color: #71817c; background: #f8fbf9; font-size: 11px; text-align: center; }
+
+    @media (max-width: 820px) {
+      .doctor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-links { gap: 18px; }
+      .nav-links a { font-size: 12px; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 0 5.5%; }
+      .topbar-links a { display: none; }
+      .nav { width: 89%; min-height: 68px; flex-wrap: wrap; gap: 0 12px; padding: 11px 0; }
+      .brand-mark { width: 34px; height: 34px; }
+      .brand-name { font-size: 20px; }
+      .nav > .button { min-height: 38px; padding: 0 12px; font-size: 10px; }
+      .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 9px; padding-top: 13px; }
+      .nav-links a { font-size: 11px; }
+      main { padding: 40px 0 58px; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+      .search-row { justify-content: stretch; margin-bottom: 14px; }
+      .search-wrap { width: 100%; }
+      .doctor-grid { grid-template-columns: 1fr; gap: 14px; }
+      .portrait { height: 220px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="location">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      Bandung, Jawa Barat
+    </span>
+    <div class="topbar-links"><a href="/#kontak">Pusat bantuan pasien</a><span>ID&nbsp; / &nbsp;EN</span></div>
+  </div>
+
+  <div class="nav-wrap">
+    <nav class="nav" aria-label="Navigasi utama">
+      <a class="brand" href="/" aria-label="Medic beranda">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span><span class="brand-name">medic</span><span class="brand-caption">RUMAH SAKIT MEDIC SEHAT</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/">Beranda</a>
+        <a href="/#layanan">Layanan</a>
+        <a href="/dokter" aria-current="page">Cari Dokter</a>
+        <a href="/infoKlinik">Tentang Kami</a>
+      </div>
+      <a class="button button-small" href="/buat-janji">Buat Janji <span aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+
+  <main>
+    <section aria-labelledby="page-title">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Tim dokter</p>
+          <h1 id="page-title">Kenali dokter yang mendampingi Anda.</h1>
+          <p class="subtitle">Pilih dokter sesuai kebutuhan kesehatan Anda dan keluarga.</p>
+        </div>
+        <a class="more-link" href="#daftar-dokter">Temukan dokter lainnya <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="search-row">
+        <label class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input class="search" id="doctor-search" type="search" placeholder="Cari nama atau spesialisasi..." autocomplete="off" aria-label="Cari dokter berdasarkan nama atau spesialisasi">
+        </label>
+      </div>
+
+      <div class="doctor-grid" id="daftar-dokter">
+        <article class="doctor-card" data-search="ratna wulandari spesialis penyakit dalam internis">
+          <div class="portrait">
+            <svg viewBox="0 0 420 250" role="img" aria-label="Ilustrasi dokter perempuan">
+              <defs><linearGradient id="bg-ratna" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5d0bd"/><stop offset="1" stop-color="#e4e6d9"/></linearGradient></defs>
+              <rect width="420" height="250" fill="url(#bg-ratna)"/>
+              <circle cx="340" cy="48" r="72" fill="#ffffff" opacity=".14"/>
+              <path d="M90 250c10-66 53-95 120-95s110 29 120 95" fill="#fafafa"/>
+              <path d="m174 161 36 42 37-42 32 20-29 69h-80l-28-69z" fill="#dbe4df"/>
+              <path d="M182 154h56v47h-56z" fill="#c99578"/>
+              <ellipse cx="210" cy="102" rx="51" ry="62" fill="#d8ad92"/>
+              <path d="M159 103c-6-44 12-77 52-80 42-4 64 27 56 74-11-8-19-24-22-39-22 20-50 30-85 29z" fill="#2b2b30"/>
+              <path d="M164 95c-4 47 15 75 46 77 32 2 53-29 49-76-10 3-17-1-24-13-24 13-45 18-71 12z" fill="#d8ad92"/>
+              <path d="M182 102h10m37 0h10" stroke="#413b39" stroke-width="3" stroke-linecap="round"/>
+              <path d="M197 128c8 6 18 6 26 0" fill="none" stroke="#9c5e58" stroke-width="3" stroke-linecap="round"/>
+              <path d="m175 163 35 40 36-40-18 87h-37z" fill="#fff"/>
+              <path d="M207 204h7v45h-7z" fill="#4a8f82"/>
+              <path d="M170 178c-5 24-7 44 2 63m78-63c5 24 7 44-2 63" fill="none" stroke="#39566a" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="170" cy="220" r="7" fill="none" stroke="#bd9b60" stroke-width="3"/>
+            </svg>
+            <span class="portrait-label">MEDIC CARE</span>
+          </div>
+          <div class="card-content">
+            <h2>dr. Ratna Wulandari, Sp.PD</h2>
+            <p class="specialty">Spesialis Penyakit Dalam</p>
+            <div class="availability">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v5m8-5v5M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Senin, Rabu, Jumat
+            </div>
+            <details>
+              <summary>Lihat Jadwal</summary>
+              <p class="schedule-note">Jadwal praktik tersedia pada hari Senin, Rabu, dan Jumat.</p>
+            </details>
+          </div>
+        </article>
+
+        <article class="doctor-card" data-search="bima pratama spesialis anak pediatri pediatrics">
+          <div class="portrait">
+            <svg viewBox="0 0 420 250" role="img" aria-label="Ilustrasi dokter laki-laki">
+              <defs><linearGradient id="bg-bima" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cbd6cb"/><stop offset="1" stop-color="#e9e7da"/></linearGradient></defs>
+              <rect width="420" height="250" fill="url(#bg-bima)"/>
+              <circle cx="70" cy="56" r="68" fill="#fff" opacity=".13"/>
+              <path d="M88 250c13-67 54-96 122-96s111 29 122 96" fill="#fafafa"/>
+              <path d="M181 160h58v42h-58z" fill="#bd896e"/>
+              <ellipse cx="210" cy="101" rx="51" ry="61" fill="#d1a183"/>
+              <path d="M158 92c-3-45 17-70 53-71 39 0 59 28 51 71-15-13-24-29-28-43-20 18-45 28-76 28z" fill="#292a2b"/>
+              <path d="M161 92c-2 47 18 79 49 79 32 0 52-32 49-78-11 0-22-7-31-18-19 13-41 19-67 17z" fill="#d1a183"/>
+              <path d="M182 103h10m37 0h10" stroke="#403936" stroke-width="3" stroke-linecap="round"/>
+              <path d="M197 129c8 5 18 5 26 0" fill="none" stroke="#925d53" stroke-width="3" stroke-linecap="round"/>
+              <path d="m177 160 33 42 33-42 35 24-25 66h-87l-25-66z" fill="#fff"/>
+              <path d="M207 202h7v48h-7z" fill="#4c83a1"/>
+              <path d="M169 179c-6 22-7 43 2 62m78-62c6 22 7 43-2 62" fill="none" stroke="#344e63" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="169" cy="220" r="7" fill="none" stroke="#b89960" stroke-width="3"/>
+            </svg>
+            <span class="portrait-label">MEDIC CARE</span>
+          </div>
+          <div class="card-content">
+            <h2>dr. Bima Pratama, Sp.A</h2>
+            <p class="specialty">Spesialis Anak</p>
+            <div class="availability">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v5m8-5v5M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Senin–Sabtu
+            </div>
+            <details>
+              <summary>Lihat Jadwal</summary>
+              <p class="schedule-note">Jadwal praktik tersedia setiap hari Senin hingga Sabtu.</p>
+            </details>
+          </div>
+        </article>
+
+        <article class="doctor-card" data-search="nadia putri spesialis jantung pembuluh darah kardiologi cardiology">
+          <div class="portrait">
+            <svg viewBox="0 0 420 250" role="img" aria-label="Ilustrasi dokter perempuan berhijab">
+              <defs><linearGradient id="bg-nadia" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c6d2c4"/><stop offset="1" stop-color="#e5e9dd"/></linearGradient></defs>
+              <rect width="420" height="250" fill="url(#bg-nadia)"/>
+              <circle cx="334" cy="44" r="76" fill="#fff" opacity=".15"/>
+              <path d="M88 250c13-67 54-96 122-96s111 29 122 96" fill="#fafafa"/>
+              <path d="M182 157h56v45h-56z" fill="#c8967e"/>
+              <path d="M157 109c-7-57 14-91 54-91s65 35 54 93l-11 53c-13 22-28 34-44 34s-32-12-45-34z" fill="#78928b"/>
+              <ellipse cx="210" cy="103" rx="43" ry="54" fill="#d6aa91"/>
+              <path d="M167 83c7-37 23-58 44-58 25 0 42 21 47 59-18-4-31-13-42-28-13 16-28 25-49 27z" fill="#829c95"/>
+              <path d="M184 106h9m34 0h9" stroke="#463d3a" stroke-width="3" stroke-linecap="round"/>
+              <path d="M197 130c8 6 18 6 26 0" fill="none" stroke="#995f59" stroke-width="3" stroke-linecap="round"/>
+              <path d="m177 160 33 42 33-42 35 24-25 66h-87l-25-66z" fill="#fff"/>
+              <path d="M207 202h7v48h-7z" fill="#d8d1c3"/>
+              <path d="M169 179c-6 22-7 43 2 62m78-62c6 22 7 43-2 62" fill="none" stroke="#40576c" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="169" cy="220" r="7" fill="none" stroke="#b89960" stroke-width="3"/>
+            </svg>
+            <span class="portrait-label">MEDIC CARE</span>
+          </div>
+          <div class="card-content">
+            <h2>dr. Nadia Putri, Sp.JP</h2>
+            <p class="specialty">Spesialis Jantung &amp; Pembuluh Darah</p>
+            <div class="availability">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v5m8-5v5M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Selasa, Kamis, Sabtu
+            </div>
+            <details>
+              <summary>Lihat Jadwal</summary>
+              <p class="schedule-note">Jadwal praktik tersedia pada hari Selasa, Kamis, dan Sabtu.</p>
+            </details>
+          </div>
+        </article>
+      </div>
+      <p class="empty-state" id="empty-state" role="status">Dokter tidak ditemukan. Coba kata kunci lain.</p>
+    </section>
+  </main>
+
+  <footer id="tentang">© 2026 Medic. Merawat dengan sepenuh hati.</footer>
+  <script>
+    const searchInput = document.querySelector("#doctor-search");
+    const doctorCards = [...document.querySelectorAll(".doctor-card")];
+    const emptyState = document.querySelector("#empty-state");
+
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.trim().toLocaleLowerCase("id");
+      let visibleCards = 0;
+
+      doctorCards.forEach((card) => {
+        const matches = card.dataset.search.includes(query);
+        card.hidden = !matches;
+        if (matches) visibleCards += 1;
+      });
+
+      emptyState.classList.toggle("is-visible", visibleCards === 0);
+    });
+  </script>
+</body>
+</html>

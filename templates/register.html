@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register — Medic</title>
+  <style>
+    :root { --green:#087c72; --ink:#172137; --line:#dfe7e4; --danger:#c94b45; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; color:var(--ink); background:#f4f8f6; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .card { width:min(440px,100%); border:1px solid var(--line); border-radius:16px; background:#fff; box-shadow:0 20px 60px rgba(23,33,55,.08); padding:32px; }
+    .brand { display:flex; align-items:center; gap:9px; margin-bottom:24px; font-size:22px; font-weight:800; text-decoration:none; color:var(--ink); }
+    .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:9px; color:#fff; background:var(--green); font-size:28px; }
+    h1 { margin:0 0 6px; font-size:24px; }
+    .subtitle { margin:0 0 24px; color:#75827e; font-size:13px; }
+    form { display:grid; gap:14px; }
+    label { display:grid; gap:7px; color:#66736f; font-size:12px; font-weight:700; }
+    input, select { width:100%; height:44px; border:1px solid var(--line); border-radius:8px; outline:0; padding:0 12px; color:var(--ink); background:#fff; }
+    input:focus, select:focus { border-color:#79aaa2; box-shadow:0 0 0 3px #edf6f3; }
+    button { height:46px; border:0; border-radius:8px; color:#fff; background:var(--green); font-weight:800; cursor:pointer; }
+    button:disabled { opacity:.65; cursor:not-allowed; }
+    .message { min-height:18px; color:var(--danger); font-size:12px; }
+    .message.success { color:var(--green); }
+    .footer { margin-top:18px; text-align:center; color:#75827e; font-size:12px; }
+    .footer a { color:var(--green); font-weight:700; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <a class="brand" href="/"><span class="brand-mark">+</span><span>medic</span></a>
+    <h1>Buat akun</h1>
+    <p class="subtitle">Daftarkan akun staff Klinik Pratama Sehat.</p>
+    <form id="registerForm">
+      <label>Nama lengkap<input name="nama_lengkap" minlength="3" maxlength="100" required></label>
+      <label>Username<input name="username" minlength="4" maxlength="35" pattern="[a-zA-Z0-9_]+" required></label>
+      <label>Role
+        <select name="role" required>
+          {% if no_admin %}
+          <option value="admin">Admin</option>
+          {% endif %}
+          <option value="dokter">Dokter</option>
+          <option value="farmasi_lab">Farmasi / Lab</option>
+        </select>
+      </label>
+      <label>Password<input name="password" type="password" minlength="6" maxlength="64" required></label>
+      <div id="message" class="message" role="alert"></div>
+      <button id="submitButton" type="submit">Daftar</button>
+    </form>
+    <div class="footer">Sudah punya akun? <a href="/login">Masuk</a></div>
+  </main>
+  <script>
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+    const submitButton = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.className = "message";
+      message.textContent = "";
+      submitButton.disabled = true;
+      submitButton.textContent = "Mendaftarkan...";
+
+      const data = Object.fromEntries(new FormData(form));
+      try {
+        const response = await fetch("/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (response.redirected || response.url.endsWith("/login")) {
+          window.location.href = "/login";
+          return;
+        }
+        const contentType = response.headers.get("content-type") || "";
+        let result = {};
+        if (contentType.includes("application/json")) {
+          result = await response.json();
+        }
+        if (!response.ok) {
+          throw new Error(result.detail || (response.status === 403
+            ? "Hanya admin yang dapat membuat akun."
+            : "Registrasi gagal."));
+        }
+        message.className = "message success";
+        message.textContent = result.pesan;
+        setTimeout(() => window.location.href = "/login", 700);
+      } catch (error) {
+        message.textContent = error.message;
+        submitButton.disabled = false;
+        submitButton.textContent = "Daftar";
+      }
+    });
+  </script>
+</body>
+</html>

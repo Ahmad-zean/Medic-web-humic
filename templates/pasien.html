@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Pasien — Medic</title>
+  <style>
+    body {
+      margin: 0;
+      color: #172137;
+      background: #f4f8f6;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: min(1100px, 92%);
+      margin: 40px auto;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(24, 66, 59, 0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e2ebe7;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #14544f;
+      color: #fff;
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: #64736f;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Daftar Pasien</h1>
+
+    <div class="table-wrap">
+      {% if pasien_list %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>No. RM</th>
+            <th>Nama</th>
+            <th>NIK</th>
+            <th>Tanggal Lahir</th>
+            <th>Jenis Kelamin</th>
+            <th>No. HP</th>
+            <th>Email</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pasien in pasien_list %}
+          <tr>
+            <td>{{ pasien.id }}</td>
+            <td>{{ pasien.no_rm }}</td>
+            <td>{{ pasien.nama }}</td>
+            <td>{{ pasien.nik }}</td>
+            <td>{{ pasien.tanggal_lahir }}</td>
+            <td>{{ pasien.jenis_kelamin }}</td>
+            <td>{{ pasien.no_hp }}</td>
+            <td>{{ pasien.email or "-" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">Belum ada data pasien.</p>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>

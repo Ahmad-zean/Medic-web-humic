@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e7c72">
+  <meta name="description" content="Medic membantu Anda menemukan layanan kesehatan dan perawatan yang tepat untuk keluarga.">
+  <title>Medic — Lebih dekat dengan hidup yang sehat</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172137;
+      --muted: #64736f;
+      --green: #0e7c72;
+      --green-dark: #14544f;
+      --mint: #f0f7f4;
+      --line: #e2ebe7;
+      --white: #fff;
+      --shadow: 0 24px 70px rgba(24, 66, 59, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--white);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5.4%;
+      color: #e5f4f0;
+      background: var(--green-dark);
+      font-size: 11px;
+      letter-spacing: .02em;
+    }
+
+    .topbar-location, .topbar-links { display: flex; align-items: center; gap: 8px; }
+    .topbar-links { gap: 22px; }
+    .topbar a:hover { color: #fff; }
+
+    .nav-wrap {
+      position: relative;
+      z-index: 2;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid rgba(226,235,231,.75);
+    }
+
+    .nav {
+      width: min(1320px, 89.2%);
+      min-height: 78px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 10px; }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: white;
+      background: var(--green);
+      font-size: 27px;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .brand-name { font-size: 22px; font-weight: 750; letter-spacing: -.06em; }
+    .brand-caption { display: block; margin-top: 1px; color: #61728b; font-size: 7px; font-weight: 700; letter-spacing: .08em; }
+
+    .nav-links { display: flex; align-items: center; gap: clamp(22px, 3vw, 44px); }
+    .nav-links a { color: #43516a; font-size: 13px; transition: color .2s ease; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--green); }
+    .nav-links a[aria-current="page"] { font-weight: 700; }
+
+    .button {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 19px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      color: white;
+      background: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); background: #096b63; box-shadow: 0 10px 24px rgba(14,124,114,.18); }
+    .button-light { color: var(--ink); background: white; border-color: var(--line); }
+    .button-light:hover { color: var(--green); background: white; }
+    .button-small { min-height: 42px; padding: 0 18px; }
+
+    .hero {
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 82% 36%, rgba(216,238,229,.48), transparent 34%),
+        var(--mint);
+    }
+
+    .hero-inner {
+      width: min(1320px, 89.2%);
+      min-height: 520px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr .95fr;
+      align-items: center;
+      gap: clamp(44px, 7vw, 100px);
+      padding: 56px 0 62px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 21px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: #28a394; content: ""; }
+
+    h1 {
+      max-width: 590px;
+      margin: 0;
+      font-size: clamp(42px, 5vw, 65px);
+      font-weight: 730;
+      letter-spacing: -.065em;
+      line-height: 1.08;
+    }
+
+    .hero-copy {
+      max-width: 475px;
+      margin: 20px 0 24px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      margin-top: 25px;
+      color: #687a75;
+      font-size: 11px;
+    }
+
+    .trust-item { display: inline-flex; align-items: center; gap: 8px; }
+    .trust-item svg { width: 16px; height: 16px; color: var(--green); }
+
+    .visual {
+      position: relative;
+      min-height: 370px;
+      display: grid;
+      place-items: center;
+    }
+
+    .visual-panel {
+      position: relative;
+      width: min(100%, 490px);
+      height: 360px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 30px;
+      background: linear-gradient(145deg, #dcefe7 0%, #c6e4d8 52%, #b4d9cc 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .visual-panel::before, .visual-panel::after {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .visual-panel::before { width: 330px; height: 330px; top: -98px; right: -72px; }
+    .visual-panel::after { width: 250px; height: 250px; right: -30px; top: -58px; }
+
+    .visual-sun {
+      position: absolute;
+      top: 50px;
+      right: 72px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.43);
+    }
+
+    .visual-grid {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 37%;
+      background: linear-gradient(165deg, transparent 0 13%, rgba(255,255,255,.2) 13.3% 14%, transparent 14.3%),
+        linear-gradient(8deg, #b3d5c8 0 34%, #c8e2d7 34.4% 58%, #d7ebe2 58.4%);
+    }
+
+    .cross-badge {
+      position: absolute;
+      top: 62px;
+      left: 67px;
+      width: 57px;
+      height: 57px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 18px;
+      color: var(--green);
+      background: rgba(255,255,255,.74);
+      box-shadow: 0 12px 30px rgba(25,92,76,.1);
+      font-size: 33px;
+      font-weight: 300;
+    }
+
+    .care-orbit {
+      position: absolute;
+      top: 73px;
+      left: 50%;
+      width: 220px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 50%;
+      background: rgba(247,255,251,.24);
+    }
+
+    .care-orbit::before, .care-orbit::after {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .care-orbit::before { inset: 18px; }
+    .care-orbit::after { inset: 38px; }
+
+    .care-symbol {
+      position: relative;
+      z-index: 1;
+      width: 95px;
+      height: 95px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 30px;
+      color: white;
+      background: linear-gradient(145deg, #24978a, #087267);
+      box-shadow: 0 20px 40px rgba(14,100,88,.23);
+      transform: rotate(-8deg);
+    }
+
+    .care-symbol svg { width: 45px; height: 45px; transform: rotate(8deg); }
+
+    .floating-note {
+      position: absolute;
+      z-index: 1;
+      right: 24px;
+      bottom: 25px;
+      left: 24px;
+      width: min(290px, calc(100% - 48px));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid rgba(226,235,231,.85);
+      border-radius: 14px;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 14px 35px rgba(24,66,59,.13);
+    }
+
+    .note-icon {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--green);
+      background: #e9f5ef;
+    }
+
+    .note-icon svg { width: 19px; height: 19px; }
+    .floating-note strong { display: block; margin-bottom: 4px; font-size: 12px; }
+    .floating-note span { color: #7a8984; font-size: 10px; }
+
+    .section {
+      width: min(1180px, 89.2%);
+      margin: auto;
+      padding: 78px 0 86px;
+    }
+
+    .section-heading { max-width: 590px; margin: 0 auto 36px; text-align: center; }
+    .section-heading .eyebrow { margin-bottom: 13px; }
+    h2 { margin: 0; font-size: clamp(30px, 4vw, 42px); letter-spacing: -.05em; line-height: 1.15; }
+    .section-heading p { margin: 13px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
+
+    .service-card {
+      min-height: 202px;
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .service-card:hover { transform: translateY(-4px); border-color: #c8e1d8; box-shadow: 0 15px 40px rgba(24,66,59,.08); }
+
+    .service-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 21px;
+      border-radius: 13px;
+      color: var(--green);
+      background: #edf7f2;
+    }
+
+    .service-icon svg { width: 22px; height: 22px; }
+    .service-card h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: -.02em; }
+    .service-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .service-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; color: var(--green); font-size: 11px; font-weight: 700; }
+
+    .closing {
+      padding: 38px 5.4%;
+      color: #e6f4f0;
+      background: var(--green-dark);
+    }
+
+    .closing-inner { width: min(1180px, 100%); margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .closing h2 { font-size: clamp(24px, 3vw, 32px); }
+    .closing p { margin: 8px 0 0; color: #c1d9d2; font-size: 13px; }
+    .closing .button { color: var(--green-dark); background: white; }
+    .closing .button:hover { color: var(--green); background: #f2faf6; }
+
+    footer { padding: 22px 5.4%; color: #71817c; background: #f8fbf9; font-size: 11px; text-align: center; }
+
+    @media (max-width: 800px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 26px; padding: 58px 0 48px; }
+      .hero-copy { max-width: 560px; }
+      .visual { min-height: 340px; }
+      .visual-panel { height: 330px; }
+      .service-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { gap: 17px; }
+      .nav-links a { font-size: 12px; }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 0 5.5%; }
+      .topbar-links a:first-child { display: none; }
+      .nav { width: 89%; min-height: 68px; flex-wrap: wrap; gap: 0 14px; padding: 12px 0; }
+      .brand-mark { width: 34px; height: 34px; }
+      .brand-name { font-size: 20px; }
+      .nav > .button { min-height: 38px; padding: 0 12px; font-size: 10px; }
+      .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 10px; padding-top: 13px; }
+      .nav-links a { font-size: 11px; }
+      .hero-inner { width: 89%; padding-top: 43px; }
+      h1 { font-size: clamp(40px, 11vw, 54px); }
+      .hero-copy { font-size: 14px; }
+      .visual { min-height: 290px; }
+      .visual-panel { height: 280px; border-radius: 23px; }
+      .care-orbit { top: 45px; width: 185px; height: 185px; }
+      .care-symbol { width: 78px; height: 78px; border-radius: 25px; }
+      .care-symbol svg { width: 38px; height: 38px; }
+      .cross-badge { top: 39px; left: 32px; width: 48px; height: 48px; }
+      .floating-note { right: 15px; bottom: 15px; left: 15px; width: calc(100% - 30px); padding: 11px 12px; }
+      .service-grid { grid-template-columns: 1fr; }
+      .section { padding: 60px 0 66px; }
+      .service-card { min-height: 0; }
+      .closing-inner { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="topbar-location">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      Bandung, Jawa Barat
+    </span>
+    <div class="topbar-links"><a href="#kontak">Pusat bantuan pasien</a><span>ID&nbsp; / &nbsp;EN</span></div>
+  </div>
+
+  <div class="nav-wrap">
+    <nav class="nav" aria-label="Navigasi utama">
+      <a class="brand" href="/" aria-label="Medic beranda">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span><span class="brand-name">medic</span><span class="brand-caption">RUMAH SAKIT MEDIC SEHAT</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/" aria-current="page">Beranda</a>
+        <a href="#layanan">Layanan</a>
+        <a href="/dokter">Cari Dokter</a>
+        <a href="/infoKlinik">Tentang Kami</a>
+      </div>
+      <a class="button button-small" href="/buat-janji">Buat Janji <span aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div>
+          <p class="eyebrow">Bersama untuk hidup lebih sehat</p>
+          <h1 id="hero-title">Lebih dekat dengan hidup yang sehat.</h1>
+          <p class="hero-copy">Perawatan yang memahami Anda. Temukan layanan medis dan dokter yang tepat untuk setiap tahap kehidupan keluarga.</p>
+          <div class="hero-actions">
+            <a class="button" href="/buat-janji">Buat Janji Dokter <span aria-hidden="true">→</span></a>
+            <a class="button button-light" href="#layanan">Jelajahi Layanan</a>
+          </div>
+          <div class="trust-row">
+            <span class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Berfokus pada pasien
+            </span>
+            <span class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v5m8-5v5M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Janji lebih praktis
+            </span>
+          </div>
+        </div>
+
+        <div class="visual" aria-label="Ilustrasi abstrak layanan kesehatan">
+          <div class="visual-panel">
+            <div class="visual-sun"></div>
+            <div class="cross-badge" aria-hidden="true">+</div>
+            <div class="care-orbit">
+              <div class="care-symbol">
+                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 7v34M7 24h34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-opacity=".48" stroke-width="1.5"/></svg>
+              </div>
+            </div>
+            <div class="visual-grid"></div>
+            <div class="floating-note">
+              <span class="note-icon">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span><strong>Kami hadir untuk Anda</strong><span>Dari konsultasi hingga pemulihan.</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="layanan" aria-labelledby="services-title">
+      <div class="section-heading">
+        <p class="eyebrow">Layanan kami</p>
+        <h2 id="services-title">Perawatan yang tepat, lebih dekat.</h2>
+        <p>Temukan dukungan kesehatan yang Anda butuhkan dengan tim yang siap mendampingi.</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card" id="dokter">
+          <span class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3v5a4 4 0 0 0 8 0V3m-8 2H5m11 0h3m-7 7v2a4 4 0 0 0 8 0v-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="11" r="2" stroke="currentColor" stroke-width="1.8"/></svg>
+          </span>
+          <h3>Konsultasi Dokter</h3>
+          <p>Temukan dokter yang sesuai dan dapatkan perhatian personal untuk kebutuhan Anda.</p>
+          <a class="service-link" href="/dokter">Kenali layanan <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="service-card">
+          <span class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4m8-4v4M3 10h18m-9 3v5m-2.5-2.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <h3>Janji Temu</h3>
+          <p>Rencanakan kunjungan dengan lebih mudah dan pilih waktu yang sesuai untuk Anda.</p>
+          <a class="service-link" href="/buat-janji">Pelajari lebih lanjut <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="service-card">
+          <span class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-8-4.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.6-8 11-8 11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 12h2l1.2-2.5L13 15l1.2-3H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Perawatan Keluarga</h3>
+          <p>Dukungan kesehatan penuh perhatian untuk Anda dan orang-orang tersayang.</p>
+          <a class="service-link" href="/infoKlinik">Tentang Medic <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing" id="kontak" aria-labelledby="closing-title">
+      <div class="closing-inner">
+        <div>
+          <h2 id="closing-title">Mulai perjalanan sehat Anda.</h2>
+          <p>Kami siap membantu Anda menemukan layanan yang tepat.</p>
+        </div>
+        <a class="button" href="#layanan">Jelajahi Layanan <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="tentang">© 2026 Medic. Merawat dengan sepenuh hati.</footer>
+</body>
+</html>

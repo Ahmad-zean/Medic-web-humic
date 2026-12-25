@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+SQLAlchemy>=2.0
+jinja2
+python-multipart
+pwdlib[argon2]
+PyJWT
+pydantic-settings
