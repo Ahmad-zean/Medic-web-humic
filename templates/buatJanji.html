@@ -244,6 +244,9 @@
         dokterSelect.innerHTML='<option value="">Pilih dokter</option>';
         data.forEach(d=>{const o=document.createElement("option");o.value=d.id;o.textContent=d.nama_dokter+" - "+d.departemen;dokterSelect.appendChild(o);});
         if(!departemen){const departments=[...new Set(data.map(d=>d.departemen))].sort();departemenSelect.innerHTML='<option value="">Semua Departemen</option>';departments.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;departemenSelect.appendChild(o);});}
+        apiMessage.classList.remove("visible");
+        const preferred=new URLSearchParams(location.search).get("dokter_id");
+        if(preferred && [...dokterSelect.options].some(option=>option.value===preferred)){dokterSelect.value=preferred;loadSlots();}
         selectedSlot="";
         slotGrid.innerHTML='<div class="slot-info">Pilih dokter dan tanggal untuk melihat jam tersedia.</div>';
         updateSummary();
@@ -258,8 +261,8 @@
       try{
         const response=await fetch("/api/dokter/"+encodeURIComponent(id)+"/slot?tanggal="+encodeURIComponent(tanggal)),data=await response.json();
         if(!response.ok)throw new Error(data.detail||"Gagal memuat slot jam.");
-        if(data.pesan){slotGrid.innerHTML='<div class="slot-info">'+data.pesan+"</div>";return;}
-        if(!data.slots.length){slotGrid.innerHTML='<div class="slot-info">Tidak ada slot tersedia pada tanggal ini.</div>';return;}
+        if(data.pesan){slotGrid.innerHTML="";const message=document.createElement("div");message.className="slot-info";message.textContent=data.pesan;slotGrid.appendChild(message);return;}
+        if(!data.slots.length){slotGrid.innerHTML="";const message=document.createElement("div");message.className="slot-info";message.textContent="Tidak ada slot tersedia pada tanggal ini.";slotGrid.appendChild(message);return;}
         slotGrid.innerHTML="";
         data.slots.forEach(slot=>{
           const b=document.createElement("button");b.type="button";b.className="slot";b.textContent=slot.jam;b.disabled=!slot.tersedia;
@@ -267,7 +270,7 @@
           b.addEventListener("click",()=>{document.querySelectorAll(".slot").forEach(i=>i.classList.remove("selected"));b.classList.add("selected");selectedSlot=slot.jam;showFieldError("jam","");updateSummary();});
           slotGrid.appendChild(b);
         });
-      }catch(error){slotGrid.innerHTML='<div class="slot-info">'+error.message+"</div>";}
+      }catch(error){slotGrid.innerHTML="";const message=document.createElement("div");message.className="slot-info";message.textContent=error.message;slotGrid.appendChild(message);}
     }
     departemenSelect.addEventListener("change",()=>loadDoctors(departemenSelect.value));
     dokterSelect.addEventListener("change",()=>{showFieldError("dokter","");updateSummary();loadSlots();});
@@ -313,7 +316,7 @@
       }
     });
     document.querySelector("#new-appointment").addEventListener("click",()=>{
-      document.querySelector("#success-modal").classList.remove("visible");form.reset();tanggalInput.min=today;tanggalInput.value=today;selectedSlot="";apiMessage.classList.remove("visible");clearFieldErrors();loadSlots();updateSummary();
+      document.querySelector("#success-modal").classList.remove("visible");form.reset();tanggalInput.min=today;tanggalInput.value=today;selectedSlot="";apiMessage.classList.remove("visible");apiMessage.textContent="";clearFieldErrors();document.querySelector("#copy-code").textContent="Salin Kode";departemenSelect.value="";loadDoctors("");updateSummary();
     });
     loadDoctors();
   </script>

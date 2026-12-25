@@ -35,10 +35,9 @@
       <label>Username<input name="username" minlength="4" maxlength="35" pattern="[a-zA-Z0-9_]+" required></label>
       <label>Role
         <select name="role" required>
-          {% if no_admin %}
           <option value="admin">Admin</option>
-          {% endif %}
           <option value="dokter">Dokter</option>
+          <option value="farmasi_lab">Farmasi &amp; Laboratorium</option>
           <option value="farmasi_lab">Farmasi / Lab</option>
         </select>
       </label>
@@ -67,10 +66,6 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         });
-        if (response.redirected || response.url.endsWith("/login")) {
-          window.location.href = "/login";
-          return;
-        }
         const contentType = response.headers.get("content-type") || "";
         let result = {};
         if (contentType.includes("application/json")) {
@@ -83,7 +78,7 @@
         }
         message.className = "message success";
         message.textContent = result.pesan;
-        setTimeout(() => window.location.href = "/login", 700);
+        setTimeout(() => window.location.href = result.redirect || "/login", 700);
       } catch (error) {
         message.textContent = error.message;
         submitButton.disabled = false;

@@ -23,11 +23,16 @@
     .full { grid-column:1/-1; }
     .message { min-height:18px; color:#c94b45; font-size:12px; }
     .message.success { color:var(--green); }
+    .nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+    .nav a { border:1px solid var(--line); border-radius:8px; padding:8px 10px; color:#53615d; text-decoration:none; }
     @media (max-width:600px) { .form-grid { grid-template-columns:1fr; } .full { grid-column:auto; } }
   </style>
 </head>
 <body>
   <main class="card">
+    <nav class="nav" aria-label="Navigasi staf">
+      <a href="/staff">Data Pasien</a><a href="/antrean">Antrean</a><a href="/stok-obat">Stok Obat</a><a href="/e-resep">E-Resep</a><a href="/laboratorium">Laboratorium</a><a href="/info-admin">Info Admin</a>
+    </nav>
     <h1>Informasi Akun Admin</h1>
     <div class="info">
       <div class="row"><span class="label">Nama Lengkap</span><strong>{{ admin.nama_lengkap }}</strong></div>
@@ -78,12 +83,15 @@
       createMessage.className = "full message";
       createMessage.textContent = "";
       const payload = Object.fromEntries(new FormData(createForm));
+      const submit = createForm.querySelector("button[type='submit']");
+      submit.disabled = true;
       try {
         const response = await fetch("/register", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
           body: JSON.stringify(payload),
         });
+        if (!response.headers.get("content-type")?.includes("json")) throw new Error("Respons server bukan JSON.");
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || "Gagal membuat akun.");
         createMessage.className = "full message success";
@@ -91,6 +99,8 @@
         createForm.reset();
       } catch (error) {
         createMessage.textContent = error.message;
+      } finally {
+        submit.disabled = false;
       }
     });
 
@@ -102,12 +112,19 @@
       passwordMessage.className = "full message";
       passwordMessage.textContent = "";
       const payload = Object.fromEntries(new FormData(passwordForm));
+      if (payload.password !== payload.password_confirmation) {
+        passwordMessage.textContent = "Konfirmasi password tidak sama.";
+        return;
+      }
+      const submit = passwordForm.querySelector("button[type='submit']");
+      submit.disabled = true;
       try {
         const response = await fetch("/api/admin/password", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
           body: JSON.stringify(payload),
         });
+        if (!response.headers.get("content-type")?.includes("json")) throw new Error("Respons server bukan JSON.");
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || "Gagal mengganti password.");
         passwordMessage.className = "full message success";
@@ -115,6 +132,8 @@
         passwordForm.reset();
       } catch (error) {
         passwordMessage.textContent = error.message;
+      } finally {
+        submit.disabled = false;
       }
     });
   </script>

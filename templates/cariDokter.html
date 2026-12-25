@@ -410,21 +410,43 @@
   <footer id="tentang">© 2026 Medic. Merawat dengan sepenuh hati.</footer>
   <script>
     const searchInput = document.querySelector("#doctor-search");
-    const doctorCards = [...document.querySelectorAll(".doctor-card")];
+    const grid = document.querySelector("#daftar-dokter");
     const emptyState = document.querySelector("#empty-state");
-
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
+    }
+    async function loadDoctors() {
+      try {
+        const response = await fetch("/api/dokter");
+        if (!response.headers.get("content-type")?.includes("json")) throw new Error("Respons server bukan JSON.");
+        const doctors = await response.json();
+        if (!response.ok) throw new Error(doctors.detail || "Dokter gagal dimuat.");
+        grid.innerHTML = doctors.map(dokter => {
+          const jadwal = dokter.jadwal_praktek || "Hubungi klinik";
+          const search = `${dokter.nama_dokter} ${dokter.departemen} ${jadwal}`.toLocaleLowerCase("id");
+          return `<article class="doctor-card" data-search="${escapeHtml(search)}">
+            <div class="portrait"><span class="portrait-label">KLINIK PRATAMA SEHAT</span></div>
+            <div class="card-content"><h2>${escapeHtml(dokter.nama_dokter)}</h2><p class="specialty">${escapeHtml(dokter.departemen)}</p>
+              <div class="availability">${escapeHtml(jadwal)}</div>
+              <a class="more-link" href="/buat-janji?dokter_id=${dokter.id}">Buat Janji <span aria-hidden="true">→</span></a>
+            </div></article>`;
+        }).join("");
+      } catch (error) {
+        emptyState.textContent = error.message;
+        emptyState.classList.add("is-visible");
+      }
+    }
     searchInput.addEventListener("input", () => {
       const query = searchInput.value.trim().toLocaleLowerCase("id");
       let visibleCards = 0;
-
-      doctorCards.forEach((card) => {
+      document.querySelectorAll(".doctor-card").forEach(card => {
         const matches = card.dataset.search.includes(query);
         card.hidden = !matches;
         if (matches) visibleCards += 1;
       });
-
       emptyState.classList.toggle("is-visible", visibleCards === 0);
     });
+    loadDoctors();
   </script>
 </body>
 </html>

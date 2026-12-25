@@ -30,8 +30,8 @@
     <h1>Masuk</h1>
     <p class="subtitle">Gunakan akun staff untuk mengelola data pasien.</p>
     <form id="loginForm">
-      <label>Username<input name="username" minlength="4" maxlength="35" required></label>
-      <label>Password<input name="password" type="password" minlength="6" maxlength="64" required></label>
+      <label>Username<input name="username" autocomplete="username" minlength="4" maxlength="35" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" minlength="6" maxlength="64" required></label>
       <div id="message" class="message" role="alert"></div>
       <button id="submitButton" type="submit">Masuk</button>
     </form>
@@ -69,7 +69,9 @@
         if (!response.ok) {
           throw new Error(result.detail || "Username atau password salah.");
         }
-        window.location.href = result.redirect;
+        const redirect = typeof result.redirect === "string" ? result.redirect : "/staff";
+        if (!redirect.startsWith("/") || redirect.startsWith("//")) throw new Error("Redirect tidak aman.");
+        window.location.href = redirect;
       } catch (error) {
         message.textContent = error.message;
         submitButton.disabled = false;

@@ -110,9 +110,9 @@
     .action svg { width: 11px; height: 11px; }
     .empty-row { height: 180px !important; color: #87958f; text-align: center; }
 
-    .table-footer { min-height: 48px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #edf1ef; color: #87948f; padding: 0 16px; font-size: 8px; }
+    .table-footer { min-height: 48px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #edf1ef; color: #87948f; padding: 0 16px; font-size: 12px; }
     .pagination { display: flex; align-items: center; gap: 4px; }
-    .page-button { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #e2e8e6; border-radius: 5px; color: #77847f; background: #fff; font-size: 8px; }
+    .page-button { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #e2e8e6; border-radius: 5px; color: #77847f; background: #fff; font-size: 12px; }
     .page-button.active { border-color: #087c72; color: #fff; background: #087c72; }
     .page-size { margin-right: 10px; }
 
@@ -186,9 +186,13 @@
       </div>
       <div class="nav-label">WORKSPACE</div>
       <nav class="nav" aria-label="Navigasi staff">
-        <a href="#"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg><span>Dashboard Analitik</span></a>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg><span>Dashboard Analitik (segera hadir)</span></a>
         <a class="active" href="/staff"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M3 20v-1c0-3 2.7-5 6-5s6 2 6 5v1M16 5.5A3 3 0 0 1 17.5 11M17 14c2.5.5 4 2.2 4 4.5V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Data Pasien</span></a>
-        <a href="/antrean"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M3 10h18M7 14h3m4 0h3M7 17h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Antrian &amp; Kunjungan Poli</span></a>
+        <a href="/antrean"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/></svg><span>Antrean &amp; Kunjungan Poli</span></a>
+        <a href="/e-resep">E-Resep</a>
+        <a href="/laboratorium">Laboratorium</a>
+        <a href="/stok-obat">Stok Obat</a>
+        <a href="/info-admin">Info Admin</a>
       </nav>
       <div class="sidebar-bottom">
         <a class="help" href="#"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M9.8 9a2.3 2.3 0 1 1 3.1 2.2c-.9.4-.9 1.1-.9 1.8M12 16.5v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Pusat bantuan</a>
@@ -207,7 +211,6 @@
             {% if admin %}
             {% if admin.role == "admin" %}
             <a class="auth-button" href="/info-admin">{{ admin.nama_lengkap }}</a>
-            <a class="auth-button" href="/register">Buat Akun</a>
             {% else %}
             <span class="auth-button">{{ admin.nama_lengkap }}</span>
             {% endif %}
@@ -270,7 +273,7 @@
                   <td>
                     <div class="row-actions">
                       {% if admin.role == "admin" %}
-                      <a class="action appointment" href="/buat-janji">+ Kunjungan</a>
+                      <a class="action appointment" href="/antrean?pasien_id={{ pasien.id }}">+ Kunjungan</a>
                       <button class="action edit-button" type="button" data-id="{{ pasien.id }}">Edit</button>
                       {% else %}
                       <span class="badge normal">Hanya lihat</span>
@@ -284,7 +287,7 @@
               </tbody>
             </table>
           </div>
-          <div class="table-footer"><span id="rowCount">Menampilkan {{ pasien_list|length }} dari {{ pasien_list|length }} pasien</span><div class="pagination"><span class="page-size">Baris per halaman</span><select class="filter" aria-label="Jumlah baris"><option>7</option><option>15</option><option>30</option></select><button class="page-button" type="button">‹</button><button class="page-button active" type="button">1</button><button class="page-button" type="button">›</button></div></div>
+          <div class="table-footer"><span id="rowCount">Menampilkan {{ pasien_list|length }} dari {{ pasien_list|length }} pasien</span><div class="pagination"><span class="page-size">Baris per halaman</span><select class="filter" id="pageSize" aria-label="Jumlah baris"><option value="7">7</option><option value="15">15</option><option value="30">30</option></select><button class="page-button" id="prevPage" type="button">‹</button><span id="pageNumbers"></span><button class="page-button" id="nextPage" type="button">›</button></div></div>
         </section>
         <div class="footer-note"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Data pasien bersifat rahasia. Akses tercatat sesuai kewenangan petugas Anda.</div>
       </div>
@@ -333,9 +336,12 @@
       }
     }
     function closeModal() { modal.classList.remove('open'); }
-    document.getElementById('openAddModal').addEventListener('click', () => openModal(false));
-    document.getElementById('closeModal').addEventListener('click', closeModal);
-    document.getElementById('cancelModal').addEventListener('click', closeModal);
+    const openAddModal = document.getElementById('openAddModal');
+    if (openAddModal) openAddModal.addEventListener('click', () => openModal(false));
+    const closeModalButton = document.getElementById('closeModal');
+    if (closeModalButton) closeModalButton.addEventListener('click', closeModal);
+    const cancelModalButton = document.getElementById('cancelModal');
+    if (cancelModalButton) cancelModalButton.addEventListener('click', closeModal);
     modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
 
     document.querySelectorAll('.edit-button').forEach(button => {
@@ -349,7 +355,12 @@
           ['nama','nik','tanggal_lahir','jenis_kelamin','no_hp','email','alamat','kecamatan','golongan_darah','riwayat_alergi'].forEach(name => {
             document.getElementById(name).value = data[name] ?? '';
           });
-        } catch (error) { alert(error.message); }
+        } catch (error) {
+          document.getElementById('nik').readOnly = true;
+          document.getElementById('tanggal_lahir').readOnly = true;
+          document.getElementById('jenis_kelamin').disabled = true;
+          alert(error.message);
+        }
       });
     });
 
@@ -362,25 +373,44 @@
       el.textContent = (Number.isNaN(age) ? '-' : age) + ' th';
     });
 
+    let currentPage = 1;
     function applyFilters() {
       const query = (document.getElementById('patientSearch').value + ' ' + document.getElementById('quickSearch').value).trim().toLowerCase();
       const gender = document.getElementById('genderFilter').value;
       const area = document.getElementById('areaFilter').value;
-      let count = 0;
-      document.querySelectorAll('#patientRows tr[data-search]').forEach(row => {
+      const rows = [...document.querySelectorAll('#patientRows tr[data-search]')];
+      const matched = rows.filter(row => {
         const matchQuery = !query || row.dataset.search.includes(query);
         const matchGender = !gender || row.dataset.gender === gender;
         const matchArea = !area || row.dataset.area === area;
-        const visible = matchQuery && matchGender && matchArea;
-        row.style.display = visible ? '' : 'none';
-        if (visible) count++;
+        return matchQuery && matchGender && matchArea;
       });
-      document.getElementById('rowCount').textContent = `Menampilkan ${count} dari {{ stat_total_pasien }} pasien`;
+      const pageSize = Number(document.getElementById('pageSize').value);
+      const pageCount = Math.max(1, Math.ceil(matched.length / pageSize));
+      if (currentPage > pageCount) currentPage = pageCount;
+      rows.forEach(row => row.style.display = 'none');
+      matched.slice((currentPage - 1) * pageSize, currentPage * pageSize).forEach(row => row.style.display = '');
+      document.getElementById('rowCount').textContent = `Menampilkan ${matched.length ? (currentPage - 1) * pageSize + 1 : 0}-${Math.min(currentPage * pageSize, matched.length)} dari ${matched.length} pasien`;
+      document.getElementById('pageNumbers').innerHTML = '';
+      for (let page = 1; page <= pageCount; page++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'page-button' + (page === currentPage ? ' active' : '');
+        button.textContent = page;
+        button.addEventListener('click', () => { currentPage = page; applyFilters(); });
+        document.getElementById('pageNumbers').appendChild(button);
+      }
+      document.getElementById('prevPage').disabled = currentPage === 1;
+      document.getElementById('nextPage').disabled = currentPage === pageCount;
     }
     document.getElementById('patientSearch').addEventListener('input', applyFilters);
     document.getElementById('quickSearch').addEventListener('input', applyFilters);
     document.getElementById('genderFilter').addEventListener('change', applyFilters);
     document.getElementById('areaFilter').addEventListener('change', applyFilters);
+    document.getElementById('pageSize').addEventListener('change', () => { currentPage = 1; applyFilters(); });
+    document.getElementById('prevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; applyFilters(); } });
+    document.getElementById('nextPage').addEventListener('click', () => { currentPage++; applyFilters(); });
+    applyFilters();
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -399,6 +429,11 @@
         window.location.reload();
       } catch (error) {
         formMessage.textContent = error.message;
+        if (id) {
+          document.getElementById('nik').readOnly = true;
+          document.getElementById('tanggal_lahir').readOnly = true;
+          document.getElementById('jenis_kelamin').disabled = true;
+        }
       }
     });
 

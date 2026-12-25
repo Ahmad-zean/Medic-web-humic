@@ -72,6 +72,31 @@ def init_db():
                     "ix_pasien_no_rm ON pasien(no_rm)"
                 )
             )
+            connection.execute(
+                text(
+                    "UPDATE pasien SET created_at = CURRENT_TIMESTAMP "
+                    "WHERE created_at IS NULL"
+                )
+            )
+
+    if "janji_temu" in inspector.get_table_names():
+        with engine.begin() as connection:
+            janji_columns = {
+                column["name"]
+                for column in inspect(engine).get_columns("janji_temu")
+            }
+            if "confirmed_at" not in janji_columns:
+                connection.execute(
+                    text("ALTER TABLE janji_temu ADD COLUMN confirmed_at DATETIME")
+                )
+            connection.execute(
+                text(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS "
+                    "ix_janji_temu_active_slot "
+                    "ON janji_temu (dokter_id, tanggal_kunjungan, jam_kunjungan) "
+                    "WHERE status != 'batal'"
+                )
+            )
 
 
 def get_db():

@@ -64,8 +64,10 @@ def get_optional_admin(
         return None
 
     admin_id = verify_access_token(token)
-    if not admin_id:
+    if not admin_id or not str(admin_id).isdigit():
         return None
+
+    admin_id = int(admin_id)
 
     return db.query(Admin).filter(
         Admin.id == int(admin_id),
@@ -97,3 +99,17 @@ def require_admin(
             detail="Hanya admin yang dapat mengubah data.",
         )
     return admin
+
+
+def require_roles(*allowed_roles: str):
+    def role_dependency(
+        admin: Admin = Depends(get_current_admin),
+    ) -> Admin:
+        if admin.role not in allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Peran Anda tidak memiliki akses untuk tindakan ini.",
+            )
+        return admin
+
+    return role_dependency

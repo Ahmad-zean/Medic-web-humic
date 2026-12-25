@@ -1,4 +1,4 @@
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status, Response
@@ -20,8 +20,9 @@ from schema import (
     JanjiTemuStatusUpdate,
     PasienCreate,
     PasienUpdate,
+    StaffJanjiTemuCreate,
 )
-from service import get_current_admin, get_optional_admin, login_admin, register_admin, require_admin
+from service import get_current_admin, get_optional_admin, login_admin, register_admin, require_admin, require_roles
 
 from auth import (
     verify_access_token,
@@ -29,13 +30,12 @@ from auth import (
     verify_password,
     hash_password,
     oAuth2_scheme,
-    create_access_token,
-    verify_access_token,
-
 )
+from sprint2 import router as sprint2_router
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
+app.include_router(sprint2_router)
 
 
 @app.on_event("startup")
@@ -138,7 +138,11 @@ def read_root(request: Request):
     )
 
 @app.get("/pasien")
-def read_pasien(request: Request, db: Session = Depends(get_db)):
+def read_pasien(
+    request: Request,
+    db: Session = Depends(get_db),
+    admin: Admin = Depends(get_current_admin),
+):
     pasien_list = db.query(Pasien).order_by(Pasien.id).all()
 
     return templates.TemplateResponse(
@@ -146,6 +150,22 @@ def read_pasien(request: Request, db: Session = Depends(get_db)):
         name="pasien.html",
         context={"pasien_list": pasien_list},
     )
+
+
+@app.get("/api/pasien")
+def list_pasien(
+    db: Session = Depends(get_db),
+    admin: Admin = Depends(get_current_admin),
+):
+    return [
+        {
+            "id": pasien.id,
+            "no_rm": pasien.no_rm,
+            "nama": pasien.nama,
+            "riwayat_alergi": pasien.riwayat_alergi,
+        }
+        for pasien in db.query(Pasien).order_by(Pasien.nama).all()
+    ]
 
 @app.get("/dokter")
 def read_dokter(request: Request):
@@ -167,6 +187,8 @@ def list_dokter(departemen: str | None = None, db: Session = Depends(get_db)):
             "id": dokter.id,
             "nama_dokter": dokter.nama_dokter,
             "departemen": dokter.departemen,
+            "jadwal_praktek": dokter.jadwal_praktek,
+            "hari_praktek": dokter.hari_praktek,
         }
         for dokter in dokter_list
     ]
@@ -327,6 +349,66 @@ def create_pasien(
     return data_pasien
 
 
+@app.post("/api/janji-temu/staff", status_code=201)
+def create_staff_appointment(
+    payload: StaffJanjiTemuCreate,
+    db: Session = Depends(get_db),
+    admin: Admin = Depends(require_roles("admin", "dokter", "farmasi_lab")),
+):
+    if payload.tanggal_kunjungan < date.today():
+        raise HTTPException(status_code=400, detail="Tanggal kunjungan tidak boleh sebelum hari ini.")
+
+    pasien = db.query(Pasien).filter(Pasien.id == payload.pasien_id).first()
+    if not pasien:
+        raise HTTPException(status_code=404, detail="Pasien tidak ditemukan.")
+
+    dokter = db.query(Dokter).filter(Dokter.id == payload.dokter_id, Dokter.status == "aktif").first()
+    if not dokter:
+        raise HTTPException(status_code=404, detail="Dokter tidak ditemukan atau tidak aktif.")
+
+    hari_praktek = {int(hari.strip()) for hari in dokter.hari_praktek.split(",") if hari.strip()}
+    if payload.tanggal_kunjungan.weekday() not in hari_praktek:
+        raise HTTPException(status_code=400, detail="Dokter tidak praktik pada tanggal yang dipilih.")
+
+    jam = payload.jam_kunjungan.replace(second=0, microsecond=0)
+    jam_mulai = dokter.jam_mulai.replace(second=0, microsecond=0)
+    jam_selesai = dokter.jam_selesai.replace(second=0, microsecond=0)
+    if jam < jam_mulai or jam >= jam_selesai:
+        raise HTTPException(status_code=400, detail="Jam kunjungan berada di luar jadwal dokter.")
+
+    bentrok = db.query(JanjiTemu).filter(
+        JanjiTemu.dokter_id == dokter.id,
+        JanjiTemu.tanggal_kunjungan == payload.tanggal_kunjungan,
+        JanjiTemu.jam_kunjungan == jam,
+        JanjiTemu.status != "batal",
+    ).first()
+    if bentrok:
+        raise HTTPException(status_code=409, detail="Slot jam baru saja terisi. Silakan pilih slot lain.")
+
+    janji = JanjiTemu(
+        kode_booking=f"MDC-{datetime.now(UTC).strftime('%Y%m%d')}-{uuid4().hex[:6].upper()}",
+        pasien_id=pasien.id,
+        dokter_id=dokter.id,
+        tanggal_kunjungan=payload.tanggal_kunjungan,
+        jam_kunjungan=jam,
+        keluhan=payload.keluhan,
+        status="menunggu",
+    )
+    db.add(janji)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Slot jam baru saja terisi.") from exc
+    db.refresh(janji)
+    return {
+        "id": janji.id,
+        "kode_booking": janji.kode_booking,
+        "nama_pasien": pasien.nama,
+        "pesan": "Kunjungan berhasil dibuat.",
+    }
+
+
 @app.post("/api/janji-temu", status_code=201)
 def create_appointment_api(payload: JanjiTemuCreate, db: Session = Depends(get_db)):
     if payload.tanggal_kunjungan < date.today():
@@ -388,7 +470,7 @@ def create_appointment_api(payload: JanjiTemuCreate, db: Session = Depends(get_d
         db.add(pasien)
         db.flush()
 
-    kode_booking = f"MDC-{datetime.now().strftime('%Y%m%d')}-{uuid4().hex[:6].upper()}"
+    kode_booking = f"MDC-{datetime.now(UTC).strftime('%Y%m%d')}-{uuid4().hex[:6].upper()}"
     janji = JanjiTemu(
         kode_booking=kode_booking,
         pasien_id=pasien.id,
@@ -418,6 +500,42 @@ def create_appointment_api(payload: JanjiTemuCreate, db: Session = Depends(get_d
         "status": janji.status,
         "pesan": "Janji temu berhasil dibuat.",
     }
+
+@app.get("/stok-obat")
+def stok_obat_page(
+    request: Request,
+    admin: Admin = Depends(require_roles("admin", "farmasi_lab")),
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="stokObat.html",
+        context={"admin": admin},
+    )
+
+
+@app.get("/e-resep")
+def e_resep_page(
+    request: Request,
+    admin: Admin = Depends(require_roles("admin", "dokter", "farmasi_lab")),
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="eResep.html",
+        context={"admin": admin},
+    )
+
+
+@app.get("/laboratorium")
+def laboratorium_page(
+    request: Request,
+    admin: Admin = Depends(require_roles("admin", "dokter", "farmasi_lab")),
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="laboratorium.html",
+        context={"admin": admin},
+    )
+
 
 @app.get("/infoKlinik")
 def read_info_klinik(request: Request):
@@ -490,11 +608,12 @@ def register_account(
         role=role,
         db=db,
     )
+    logged_admin = get_optional_admin(request, db)
     return {
         "pesan": "Registrasi berhasil.",
         "id": admin.id,
         "username": admin.username,
-        "redirect": "/login",
+        "redirect": "/info-admin" if logged_admin else "/login",
     }
 
 
@@ -525,7 +644,11 @@ def login_account(
         "pesan": "Login berhasil.",
         "username": admin.username,
         "role": admin.role,
-        "redirect": "/staff",
+        "redirect": (
+            "/e-resep" if admin.role == "farmasi_lab"
+            else "/antrean" if admin.role == "dokter"
+            else "/staff"
+        ),
     }
 
 
@@ -569,7 +692,7 @@ def info_admin(
 def read_antrean(
     request: Request,
     db: Session = Depends(get_db),
-    admin: Admin = Depends(require_admin),
+    admin: Admin = Depends(require_roles("admin", "dokter")),
 ):
     hari_ini = date.today()
     antrean_list = db.query(JanjiTemu).order_by(
@@ -578,7 +701,7 @@ def read_antrean(
     ).all()
     menunggu = db.query(JanjiTemu).filter(JanjiTemu.status == "menunggu").count()
     sedang_diperiksa = db.query(JanjiTemu).filter(
-        JanjiTemu.status.in_(["dikonfirmasi", "diperiksa"])
+        JanjiTemu.status == "diperiksa"
     ).count()
     kunjungan_hari_ini = db.query(JanjiTemu).filter(
         JanjiTemu.tanggal_kunjungan == hari_ini,
@@ -638,7 +761,7 @@ def update_appointment_status(
     janji_id: int,
     payload: JanjiTemuStatusUpdate,
     db: Session = Depends(get_db),
-    admin: Admin = Depends(require_admin),
+    admin: Admin = Depends(require_roles("admin", "dokter")),
 ):
     janji = db.query(JanjiTemu).filter(JanjiTemu.id == janji_id).first()
     if not janji:
@@ -659,10 +782,11 @@ def update_appointment_status(
             detail=f"Status {status_lama} tidak dapat diubah menjadi {status_baru}.",
         )
 
-    now = datetime.now()
+    now = datetime.now(UTC)
     if status_baru == "dikonfirmasi":
-        janji.checked_in_at = janji.checked_in_at or now
+        janji.confirmed_at = janji.confirmed_at or now
     elif status_baru == "diperiksa":
+        janji.checked_in_at = janji.checked_in_at or now
         janji.examined_at = janji.examined_at or now
     elif status_baru == "selesai":
         janji.completed_at = janji.completed_at or now

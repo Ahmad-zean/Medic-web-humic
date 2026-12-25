@@ -183,3 +183,60 @@ class JanjiTemuResponse(BaseModel):
     pasien: PasienRingkas
     dokter: DokterRingkas
     model_config = ConfigDict(from_attributes=True)
+
+
+class StaffJanjiTemuCreate(BaseModel):
+    pasien_id: int = Field(..., gt=0)
+    dokter_id: int = Field(..., gt=0)
+    tanggal_kunjungan: date
+    jam_kunjungan: time
+    keluhan: str = Field(..., min_length=3)
+
+
+class PemeriksaanCreate(BaseModel):
+    kode_icd10: str = Field(..., min_length=3, max_length=10)
+    nama_diagnosa: Optional[str] = Field(None, max_length=150)
+    catatan_diagnosa: Optional[str] = None
+    is_kasus_baru: bool = True
+
+
+class ObatCreate(BaseModel):
+    kode_obat: str = Field(..., min_length=1, max_length=20)
+    nama_obat: str = Field(..., min_length=1, max_length=120)
+    kandungan_aktif: str = Field(..., min_length=1, max_length=120)
+    satuan: str = Field(..., min_length=1, max_length=30)
+    stok_minimum: int = Field(default=10, ge=0)
+
+
+class ObatBatchCreate(BaseModel):
+    no_batch: str = Field(..., min_length=1, max_length=40)
+    jumlah_stok: int = Field(..., gt=0)
+    tanggal_kedaluwarsa: date
+
+
+class ResepItemCreate(BaseModel):
+    obat_id: int = Field(..., gt=0)
+    jumlah: int = Field(..., gt=0)
+    aturan_pakai: str = Field(..., min_length=1, max_length=150)
+
+
+class ResepCreate(BaseModel):
+    item: list[ResepItemCreate] = Field(..., min_length=1)
+    catatan_farmasi: Optional[str] = None
+
+
+class ResepStatusUpdate(BaseModel):
+    status: Literal["diproses", "diserahkan", "batal"]
+    catatan_farmasi: Optional[str] = None
+
+
+class LabCreate(BaseModel):
+    jenis_tes: str = Field(..., min_length=2, max_length=100)
+    catatan_dokter: Optional[str] = None
+
+
+class LabUpdate(BaseModel):
+    status: Literal["diproses", "selesai", "batal"]
+    hasil: Optional[str] = None
+    nilai_rujukan: Optional[str] = None
+    kesimpulan: Optional[Literal["normal", "abnormal", "kritis"]] = None
